@@ -155,6 +155,189 @@
             background: rgba(139, 90, 43, 1);
         }
 
+        .song-selector {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .song-toggle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-top-color: rgba(255, 255, 255, 0.4);
+            border-left-color: rgba(255, 255, 255, 0.35);
+            color: rgba(245, 240, 230, 0.85);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.08),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2);
+        }
+
+        .song-toggle:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .song-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .song-toggle {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .song-list {
+                display: none;
+            }
+
+            .song-list.expanded {
+                display: flex;
+            }
+        }
+
+        .song-btn {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-top-color: rgba(255, 255, 255, 0.4);
+            border-left-color: rgba(255, 255, 255, 0.35);
+            border-bottom-color: rgba(255, 255, 255, 0.15);
+            border-right-color: rgba(255, 255, 255, 0.15);
+            color: rgba(245, 240, 230, 0.85);
+            padding: 10px 18px;
+            font-size: 0.9rem;
+            font-family: 'Georgia', serif;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 4px 6px rgba(0, 0, 0, 0.08),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .song-btn:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-top-color: rgba(255, 255, 255, 0.5);
+            border-left-color: rgba(255, 255, 255, 0.45);
+            color: rgba(245, 240, 230, 0.95);
+            transform: translateY(-1px);
+            box-shadow: 
+                0 6px 12px rgba(0, 0, 0, 0.1),
+                inset 0 1px 2px rgba(255, 255, 255, 0.25),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.05);
+        }
+
+        .song-btn.active {
+            background: rgba(139, 90, 43, 0.25);
+            border-top-color: rgba(255, 255, 255, 0.2);
+            border-left-color: rgba(255, 255, 255, 0.18);
+            border-bottom-color: rgba(255, 255, 255, 0.28);
+            border-right-color: rgba(255, 255, 255, 0.25);
+            color: rgba(245, 240, 230, 0.9);
+            box-shadow: 
+                inset 0 2px 4px rgba(0, 0, 0, 0.2),
+                inset 0 -1px 1px rgba(255, 255, 255, 0.15),
+                0 2px 4px rgba(0, 0, 0, 0.1);
+            transform: translateY(1px);
+        }
+
+        .paused-overlay {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            color: rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 50;
+        }
+
+        .paused-overlay.visible {
+            opacity: 1;
+        }
+
+        .splash-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 200;
+            transition: opacity 0.8s ease-out;
+        }
+
+        .splash-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .start-btn {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-top-color: rgba(255, 255, 255, 0.5);
+            border-left-color: rgba(255, 255, 255, 0.4);
+            border-bottom-color: rgba(255, 255, 255, 0.15);
+            border-right-color: rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 
+                0 8px 32px rgba(0, 0, 0, 0.3),
+                inset 0 1px 1px rgba(255, 255, 255, 0.2),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        .start-btn:hover {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.05);
+            box-shadow: 
+                0 12px 40px rgba(0, 0, 0, 0.4),
+                inset 0 1px 2px rgba(255, 255, 255, 0.3),
+                inset 0 -1px 1px rgba(0, 0, 0, 0.1);
+        }
+
+        .start-btn:active {
+            transform: scale(0.98);
+        }
+
+        .play-icon {
+            font-size: 3rem;
+            color: rgba(245, 240, 230, 0.9);
+            margin-left: 8px; /* Center the triangle visually */
+        }
+
         @media (max-width: 768px) {
             .text-content {
                 font-size: 1.1rem;
@@ -287,6 +470,31 @@
     </div>
 
     <button class="watch-again" id="watchAgain">Watch Again</button>
+    
+    <audio id="song1" preload="auto"><source src="song1.mp3?v=2" type="audio/mpeg"></audio>
+    <audio id="song2" preload="auto"><source src="song2.mp3?v=2" type="audio/mpeg"></audio>
+    <audio id="song3" preload="auto"><source src="song3.mp3?v=2" type="audio/mpeg"></audio>
+    <audio id="song4" preload="auto"><source src="song4.mp3?v=2" type="audio/mpeg"></audio>
+    <audio id="song5" preload="auto"><source src="song5.mp3?v=2" type="audio/mpeg"></audio>
+    
+    <div class="song-selector" id="songSelector">
+        <button class="song-toggle" id="songToggle">🎵</button>
+        <div class="song-list" id="songList">
+            <button class="song-btn active" data-song="1">Song 1</button>
+            <button class="song-btn" data-song="2">Song 2</button>
+            <button class="song-btn" data-song="3">Song 3</button>
+            <button class="song-btn" data-song="4">Song 4</button>
+            <button class="song-btn" data-song="5">Song 5</button>
+        </div>
+    </div>
+    
+    <div class="paused-overlay" id="pausedOverlay">⏸</div>
+    
+    <div class="splash-overlay" id="splashOverlay">
+        <button class="start-btn" id="startBtn">
+            <span class="play-icon">▶</span>
+        </button>
+    </div>
 
     <script>
         const slides = [
@@ -301,7 +509,9 @@
 
         let currentSlide = 0;
         let slideTimer = null;
+        let slideStartTime = 0;
         let video3Direction = 1; // 1 = forward, -1 = reverse
+        let isPaused = false;
         
         // Tweak these in console: transitionDelay, reverseStep
         window.transitionDelay = 30; // ms pause before reverse
@@ -311,22 +521,25 @@
         const video3 = document.getElementById('video3');
         if (video3) {
             video3.addEventListener('ended', () => {
+                if (isPaused) return;
                 video3Direction = -1;
                 setTimeout(() => playVideo3Reverse(), window.transitionDelay);
             });
         }
 
         function playVideo3Reverse() {
+            if (isPaused) return;
             const video = document.getElementById('video3');
             
             function stepBack() {
+                if (isPaused) return;
                 if (video.currentTime > 0 && video3Direction === -1) {
                     video.currentTime = Math.max(0, video.currentTime - window.reverseStep);
                     requestAnimationFrame(stepBack);
                 } else if (video3Direction === -1) {
                     video3Direction = 1;
                     video.currentTime = 0;
-                    video.play();
+                    if (!isPaused) video.play();
                 }
             }
             stepBack();
@@ -391,7 +604,7 @@
                     video.loop = true;
                 }
                 
-                video.play();
+                if (!isPaused) video.play();
             }
 
             // Show signature on slide 6 (parents' ending)
@@ -415,6 +628,7 @@
 
             // Set up transition to next slide
             if (!slide.isFinal) {
+                slideStartTime = Date.now();
                 slideTimer = setTimeout(() => {
                     currentSlide++;
                     showSlide(currentSlide);
@@ -436,8 +650,139 @@
             showSlide(0);
         }
 
+        // Audio control
+        const songs = [
+            document.getElementById('song1'),
+            document.getElementById('song2'),
+            document.getElementById('song3'),
+            document.getElementById('song4'),
+            document.getElementById('song5')
+        ];
+        const songBtns = document.querySelectorAll('.song-btn');
+        let currentSong = 0;
+        let musicPlaying = false;
+        
+        // Set volume for all songs
+        songs.forEach((song, index) => {
+            song.volume = 0.3;
+            // Auto-advance to next song when one ends
+            song.addEventListener('ended', () => {
+                const nextSong = (index + 1) % 5;
+                playSong(nextSong);
+            });
+        });
+        
+        function playSong(index) {
+            // Stop all songs
+            songs.forEach(s => {
+                s.pause();
+                s.currentTime = 0;
+            });
+            
+            // Update buttons
+            songBtns.forEach(btn => btn.classList.remove('active'));
+            songBtns[index].classList.add('active');
+            
+            // Play selected song
+            currentSong = index;
+            songs[index].play().then(() => {
+                musicPlaying = true;
+            }).catch(() => {
+                musicPlaying = false;
+            });
+        }
+        
+        function stopAllSongs() {
+            songs.forEach(s => {
+                s.pause();
+                s.currentTime = 0;
+            });
+            musicPlaying = false;
+        }
+        
+        // Song toggle (mobile)
+        document.getElementById('songToggle').addEventListener('click', (e) => {
+            e.stopPropagation();
+            document.getElementById('songList').classList.toggle('expanded');
+        });
+
+        // Song button clicks
+        songBtns.forEach((btn, index) => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation(); // Don't trigger pause
+                playSong(index);
+                // Collapse list on mobile after selection
+                document.getElementById('songList').classList.remove('expanded');
+            });
+        });
+        
+        // Pause/resume on click/touch
+        const pausedOverlay = document.getElementById('pausedOverlay');
+        let remainingTime = 0;
+        let pauseStartTime = 0;
+        
+        function togglePause(e) {
+            // Ignore clicks on buttons
+            if (e.target.closest('.song-btn, .watch-again')) return;
+            
+            // Get current video by slide index
+            const slide = slides[currentSlide];
+            const currentVideo = slide.type === 'video' ? document.getElementById(`video${slide.id}`) : null;
+            
+            if (isPaused) {
+                // Resume
+                if (currentVideo) currentVideo.play();
+                try {
+                    if (songs[currentSong].currentTime > 0) {
+                        songs[currentSong].play();
+                        musicPlaying = true;
+                    }
+                } catch(e) {}
+                // Resume slide timer with remaining time
+                if (remainingTime > 0 && !slide.isFinal) {
+                    slideTimer = setTimeout(() => {
+                        currentSlide++;
+                        showSlide(currentSlide);
+                    }, remainingTime);
+                }
+                pausedOverlay.classList.remove('visible');
+                isPaused = false;
+            } else {
+                // Pause everything
+                document.querySelectorAll('video').forEach(v => v.pause());
+                try {
+                    songs[currentSong].pause();
+                } catch(e) {}
+                // Calculate remaining time on slide timer
+                if (slideTimer && !slide.isFinal) {
+                    const elapsed = Date.now() - slideStartTime;
+                    remainingTime = Math.max(0, slide.duration - elapsed);
+                    clearTimeout(slideTimer);
+                    slideTimer = null;
+                }
+                pausedOverlay.classList.add('visible');
+                isPaused = true;
+            }
+        }
+        
+        document.querySelector('.slideshow-container').addEventListener('click', togglePause);
+        document.querySelector('.slideshow-container').addEventListener('touchend', (e) => {
+            e.preventDefault();
+            togglePause(e);
+        });
+
         // Watch again button
-        document.getElementById('watchAgain').addEventListener('click', startSlideshow);
+        document.getElementById('watchAgain').addEventListener('click', (e) => {
+            e.stopPropagation(); // Don't trigger pause
+            isPaused = false;
+            pausedOverlay.classList.remove('visible');
+            startSlideshow();
+            // Restart current song
+            songs[currentSong].currentTime = 0;
+            songs[currentSong].play().then(() => {
+                musicPlaying = true;
+            }).catch(() => {});
+        });
         
         // Console helper: testCat() jumps to cat scene for testing
         window.testCat = function() {
@@ -445,10 +790,18 @@
             showSlide(2);
         };
 
-        // Start on load
+        // Splash screen start button
+        document.getElementById('startBtn').addEventListener('click', () => {
+            document.getElementById('splashOverlay').classList.add('hidden');
+            startSlideshow();
+            playSong(currentSong);
+        });
+
+        // Start on load - show first slide but don't play
         window.addEventListener('load', () => {
-            // Small delay to ensure everything is loaded
-            setTimeout(startSlideshow, 500);
+            // Show first slide (paused) behind splash
+            const slide1 = document.getElementById('slide1');
+            slide1.classList.add('active');
         });
     </script>
 </body>
