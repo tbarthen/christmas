@@ -345,8 +345,8 @@ function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.hei
   if(santaT<0)return;
   x.setTransform(-1,0,0,1,W,0); // mirrored: flies left to right
   const t=(now-santaT)/14000; if(t>1.15){santaT=-1;$("santaBtn").disabled=false;trail.length=0;x.setTransform(1,0,0,1,0,0);return;}
-  santaPan(-1+2*(1-(1.02-Math.min(t,1)*0.86)));
-  const u=Math.min(t,1), X=(1.02-u*0.86)*W, Y=(0.335-u*0.10+0.012*Math.sin(u*12))*H, k=W/1920*1.2;
+  santaPan(-1+2*(1-(1.04-Math.min(t,1)*1.14)));
+  const u=Math.min(t,1), X=(1.04-u*1.14)*W, Y=(0.345-u*0.10+0.012*Math.sin(u*12))*H, k=W/1920*1.7;   // big enough to see who is driving
   // silhouette with a faint moonlit glow so it reads against the night sky
   x.shadowBlur=0; const tilt=0.06*Math.cos(u*12);
   const ph=now/95;
