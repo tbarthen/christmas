@@ -339,6 +339,7 @@ function sleigh(ctx,px,py,k,tilt){ctx.save();ctx.translate(px,py);ctx.scale(k,k)
   ctx.strokeStyle="#15151a";ctx.lineWidth=1.8;ctx.stroke(SL.struts);ctx.lineWidth=2.8;ctx.stroke(SL.runner);
   ctx.strokeStyle="rgba(200,216,255,.5)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-62,12.6);ctx.lineTo(50,12.6);ctx.stroke();
   ctx.restore();}
+const sleighImg=new Image();sleighImg.src="sleigh.webp";
 const trail=[];
 function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
   if(santaT<0)return;
@@ -349,14 +350,15 @@ function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.hei
   // silhouette with a faint moonlit glow so it reads against the night sky
   x.shadowBlur=0; const tilt=0.06*Math.cos(u*12);
   const ph=now/95;
-  sleigh(x,X+128*k,Y+8*k,k,tilt);
-  x.strokeStyle="#2c1a12";x.lineWidth=1*k;x.beginPath();x.moveTo(X+98*k,Y-36*k);x.quadraticCurveTo(X+50*k,Y-4*k,X+2*k,Y-14*k);x.lineTo(X-212*k,Y-22*k);x.stroke();x.beginPath();x.moveTo(X+64*k,Y+8*k);x.lineTo(X+12*k,Y+2*k);x.stroke(); // reins and shaft
+  if(sleighImg.complete&&sleighImg.naturalWidth){x.save();x.translate(X+152*k,Y+8*k);x.rotate(tilt);x.scale(-k,k);x.drawImage(sleighImg,-85,-92,170,117.7);x.restore();}   // painted sleigh (the canvas is mirrored, so flip it back)
+  else sleigh(x,X+128*k,Y+8*k,k,tilt);
+  x.strokeStyle="#2c1a12";x.lineWidth=1*k;x.beginPath();x.moveTo(X+118*k,Y-15*k);x.quadraticCurveTo(X+64*k,Y-2*k,X+2*k,Y-14*k);x.lineTo(X-212*k,Y-22*k);x.stroke();x.beginPath();x.moveTo(X+80*k,Y-6*k);x.lineTo(X+12*k,Y+2*k);x.stroke(); // reins and shaft
   for(let i=0;i<4;i++){const dx=X+22*k-i*76*k, dy=Y-6*k-i*2*k+Math.sin(ph*0.5+i)*2*k;
     deer(x,x,dx+7*k,dy-5*k,k*0.96,ph+i*0.9+0.6,false,0.55); // partner on the far side
     deer(x,x,dx,dy,k,ph+i*0.9,i===3);}
-  x.globalCompositeOperation="source-atop";x.fillStyle="rgba(10,14,34,.42)";x.fillRect(0,0,W,H);   // night falls on them
+  x.globalCompositeOperation="source-atop";x.fillStyle="rgba(10,14,34,.20)";x.fillRect(0,0,W,H);   // night falls on them
   x.globalCompositeOperation="lighter";
-  if(t<1&&Math.random()<0.6)trail.push({x:X+190*k+Math.random()*10*k,y:Y+22*k+(Math.random()-.5)*8*k,a:0.8,r:(0.6+Math.random()*1.2)*k});
+  if(t<1&&Math.random()<0.6)trail.push({x:X+236*k+Math.random()*10*k,y:Y+22*k+(Math.random()-.5)*8*k,a:0.8,r:(0.6+Math.random()*1.2)*k});
   for(const p of trail){p.a*=0.965;p.y+=0.3*k;x.globalAlpha=p.a*0.7;x.drawImage(SPR_WARM,p.x-p.r*5,p.y-p.r*5,p.r*10,p.r*10);}
   while(trail.length&&trail[0].a<0.03)trail.shift();
   {const nx=X+22*k-3*76*k-51*k, ny=Y-6*k-6*k+Math.sin(ph*0.5+3)*2*k-27*k, r=11*k;x.globalAlpha=1;   // Rudolph's nose still glows
