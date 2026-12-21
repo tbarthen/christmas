@@ -339,29 +339,41 @@ function sleigh(ctx,px,py,k,tilt){ctx.save();ctx.translate(px,py);ctx.scale(k,k)
   ctx.strokeStyle="#15151a";ctx.lineWidth=1.8;ctx.stroke(SL.struts);ctx.lineWidth=2.8;ctx.stroke(SL.runner);
   ctx.strokeStyle="rgba(200,216,255,.5)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-62,12.6);ctx.lineTo(50,12.6);ctx.stroke();
   ctx.restore();}
-const sleighImg=new Image();sleighImg.src="sleigh.webp";
+const sleighImg=new Image();sleighImg.src="sleigh.webp";const deerImg=new Image();deerImg.src="deer.webp";
+let farCv=null,nose={x:0,y:0};function farDeer(){if(!farCv){farCv=document.createElement("canvas");farCv.width=deerImg.width;farCv.height=deerImg.height;const g=farCv.getContext("2d");g.drawImage(deerImg,0,0);g.globalCompositeOperation="source-atop";g.fillStyle="rgba(12,14,30,.45)";g.fillRect(0,0,farCv.width,farCv.height);}return farCv;}
 const trail=[];
 function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
   if(santaT<0)return;
   x.setTransform(-1,0,0,1,W,0); // mirrored: flies left to right
   const t=(now-santaT)/14000; if(t>1.15){santaT=-1;$("santaBtn").disabled=false;trail.length=0;x.setTransform(1,0,0,1,0,0);return;}
-  santaPan(-1+2*(1-(1.04-Math.min(t,1)*1.14)));
-  const u=Math.min(t,1), X=(1.04-u*1.14)*W, Y=(0.345-u*0.10+0.012*Math.sin(u*12))*H, k=W/1920*1.7;   // big enough to see who is driving
+  santaPan(-1+2*(1-(1.14-Math.min(t,1)*1.28)));
+  const u=Math.min(t,1), X=(1.14-u*1.28)*W, Y=(0.335-u*0.09+0.012*Math.sin(u*12))*H, k=W/1920*1.55;   // big enough to see who is driving
   // silhouette with a faint moonlit glow so it reads against the night sky
-  x.shadowBlur=0; const tilt=0.06*Math.cos(u*12);
-  const ph=now/95;
-  if(sleighImg.complete&&sleighImg.naturalWidth){x.save();x.translate(X+152*k,Y+8*k);x.rotate(tilt);x.scale(-k,k);x.drawImage(sleighImg,-85,-92,170,117.7);x.restore();}   // painted sleigh (the canvas is mirrored, so flip it back)
-  else sleigh(x,X+128*k,Y+8*k,k,tilt);
-  x.strokeStyle="#2c1a12";x.lineWidth=1*k;x.beginPath();x.moveTo(X+118*k,Y-15*k);x.quadraticCurveTo(X+64*k,Y-2*k,X+2*k,Y-14*k);x.lineTo(X-212*k,Y-22*k);x.stroke();x.beginPath();x.moveTo(X+80*k,Y-6*k);x.lineTo(X+12*k,Y+2*k);x.stroke(); // reins and shaft
+  x.shadowBlur=0; const tilt=0.05*Math.cos(u*12), ph=now/95;
+  if(sleighImg.complete&&sleighImg.naturalWidth&&deerImg.complete&&deerImg.naturalWidth){
+    // painted sleigh and reindeer. The canvas is mirrored (so the team flies left to right), so each picture is flipped back.
+    const spr=(img,cx,cy,w,rot)=>{const h=w*img.height/img.width;x.save();x.translate(cx,cy);x.rotate(rot);x.scale(-k,k);x.drawImage(img,-w/2,-h/2,w,h);x.restore();};
+    const far=farDeer(), DW=104, SW=176, sx=X+200*k, sy=Y+4*k;
+    const D=[];for(let i=0;i<4;i++)D.push({x:X+(40-i*92)*k,y:Y-10*k-i*3*k+Math.sin(ph*0.5+i*0.9)*3.2*k,r:Math.sin(ph*0.5+i*0.9+1.2)*0.055});
+    for(let i=0;i<4;i++){const d=D[i];spr(far,d.x+11*k,d.y-8*k+Math.sin(ph*0.5+i*0.9+0.8)*2*k,DW*0.96,Math.sin(ph*0.5+i*0.9+2)*0.055);}   // partners on the far side
+    x.strokeStyle="#3a1a12";x.lineWidth=1.1*k;x.beginPath();x.moveTo(sx-13*k,sy-10*k);                                              // reins from Santa's hand along the team
+    for(let i=0;i<4;i++)x.lineTo(D[i].x-18*k,D[i].y-7*k);x.stroke();
+    x.beginPath();x.moveTo(sx-70*k,sy+2*k);x.lineTo(D[0].x+30*k,D[0].y+2*k);x.stroke();                                             // traces from the front of the sleigh
+    spr(sleighImg,sx,sy,SW,tilt);
+    for(let i=0;i<4;i++){const d=D[i];spr(deerImg,d.x,d.y,DW,d.r);}
+    nose={x:D[3].x-47.5*k,y:D[3].y-6*k};
+  }else{
+  sleigh(x,X+128*k,Y+8*k,k,tilt);
   for(let i=0;i<4;i++){const dx=X+22*k-i*76*k, dy=Y-6*k-i*2*k+Math.sin(ph*0.5+i)*2*k;
-    deer(x,x,dx+7*k,dy-5*k,k*0.96,ph+i*0.9+0.6,false,0.55); // partner on the far side
+    deer(x,x,dx+7*k,dy-5*k,k*0.96,ph+i*0.9+0.6,false,0.55);
     deer(x,x,dx,dy,k,ph+i*0.9,i===3);}
-  x.globalCompositeOperation="source-atop";x.fillStyle="rgba(10,14,34,.20)";x.fillRect(0,0,W,H);   // night falls on them
+  nose={x:X+22*k-3*76*k-51*k,y:Y-6*k-6*k+Math.sin(ph*0.5+3)*2*k-27*k};}
+  x.globalCompositeOperation="source-atop";x.fillStyle="rgba(10,14,34,.16)";x.fillRect(0,0,W,H);   // night falls on them
   x.globalCompositeOperation="lighter";
-  if(t<1&&Math.random()<0.6)trail.push({x:X+236*k+Math.random()*10*k,y:Y+22*k+(Math.random()-.5)*8*k,a:0.8,r:(0.6+Math.random()*1.2)*k});
+  if(t<1&&Math.random()<0.6)trail.push({x:X+292*k+Math.random()*10*k,y:Y+44*k+(Math.random()-.5)*8*k,a:0.8,r:(0.6+Math.random()*1.2)*k});
   for(const p of trail){p.a*=0.965;p.y+=0.3*k;x.globalAlpha=p.a*0.7;x.drawImage(SPR_WARM,p.x-p.r*5,p.y-p.r*5,p.r*10,p.r*10);}
   while(trail.length&&trail[0].a<0.03)trail.shift();
-  {const nx=X+22*k-3*76*k-51*k, ny=Y-6*k-6*k+Math.sin(ph*0.5+3)*2*k-27*k, r=11*k;x.globalAlpha=1;   // Rudolph's nose still glows
+  {const nx=nose.x, ny=nose.y, r=11*k;x.globalAlpha=1;   // Rudolph's nose still glows
    const n=x.createRadialGradient(nx,ny,0,nx,ny,r);n.addColorStop(0,"rgba(255,110,84,1)");n.addColorStop(.3,"rgba(255,44,34,.55)");n.addColorStop(1,"rgba(255,0,0,0)");x.fillStyle=n;x.fillRect(nx-r,ny-r,2*r,2*r);}
   x.globalCompositeOperation="source-over";x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);}
 $("santaBtn").onclick=()=>{if(santaT>=0)return;santaT=performance.now();$("santaBtn").disabled=true;santaSound();};
