@@ -1,0 +1,8 @@
+# Songs for the 2026 card. One song per line:  file name | title shown | credit
+# The files live in the shared "music" folder at the top of the repo.
+# The first line is the song that plays first. Remove a line to drop a song from this card.
+christmas_rap.mp3 | Christmas Rap | “Christmas Rap” by Kevin MacLeod (incompetech.com), CC BY 4.0
+snowflakes.mp3 | Snowflakes | “Snowflakes” by Roa
+holiday_tune_1.mp3 | Holiday tune 1
+holiday_tune_2.mp3 | Holiday tune 2
+holiday_tune_3.mp3 | Holiday tune 3

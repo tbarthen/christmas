@@ -471,20 +471,10 @@
 
     <button class="watch-again" id="watchAgain">Watch Again</button>
     
-    <audio id="song1" preload="auto"><source src="song1.mp3?v=2" type="audio/mpeg"></audio>
-    <audio id="song2" preload="auto"><source src="song2.mp3?v=2" type="audio/mpeg"></audio>
-    <audio id="song3" preload="auto"><source src="song3.mp3?v=2" type="audio/mpeg"></audio>
-    <audio id="song4" preload="auto"><source src="song4.mp3?v=2" type="audio/mpeg"></audio>
-    <audio id="song5" preload="auto"><source src="song5.mp3?v=2" type="audio/mpeg"></audio>
     
     <div class="song-selector" id="songSelector">
         <button class="song-toggle" id="songToggle">🎵</button>
         <div class="song-list" id="songList">
-            <button class="song-btn active" data-song="1">Song 1</button>
-            <button class="song-btn" data-song="2">Song 2</button>
-            <button class="song-btn" data-song="3">Song 3</button>
-            <button class="song-btn" data-song="4">Song 4</button>
-            <button class="song-btn" data-song="5">Song 5</button>
         </div>
     </div>
     
@@ -651,28 +641,45 @@
         }
 
         // Audio control
-        const songs = [
-            document.getElementById('song1'),
-            document.getElementById('song2'),
-            document.getElementById('song3'),
-            document.getElementById('song4'),
-            document.getElementById('song5')
-        ];
-        const songBtns = document.querySelectorAll('.song-btn');
+        // Songs come from songs.txt (one per line: file | title | credit); the files live in ../music/
+        let songs = [];
+        let songBtns = [];
         let currentSong = 0;
         let musicPlaying = false;
-        
-        // Set volume for all songs
-        songs.forEach((song, index) => {
-            song.volume = 0.3;
-            // Auto-advance to next song when one ends
-            song.addEventListener('ended', () => {
-                const nextSong = (index + 1) % 5;
-                playSong(nextSong);
+        let wantSong = -1;
+
+        fetch('songs.txt', {cache: 'no-cache'}).then(r => r.ok ? r.text() : '').then(text => {
+            const list = text.split(/\r?\n/).map(l => l.trim()).filter(l => l && l[0] !== '#')
+                .map(l => l.split('|').map(p => p.trim()))
+                .filter(p => /^[\w.\- ]+\.(mp3|m4a)$/i.test(p[0]));
+            const box = document.getElementById('songList');
+            list.forEach((p, index) => {
+                const song = new Audio();
+                song.preload = 'auto';
+                song.src = '../music/' + encodeURIComponent(p[0]);
+                song.volume = 0.3;
+                // Auto-advance to next song when one ends
+                song.addEventListener('ended', () => playSong((index + 1) % songs.length));
+                songs.push(song);
+                const btn = document.createElement('button');
+                btn.className = 'song-btn' + (index === 0 ? ' active' : '');
+                btn.dataset.song = index + 1;
+                btn.textContent = p[1] || p[0].replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ');
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation(); // Don't trigger pause
+                    playSong(index);
+                    // Collapse list on mobile after selection
+                    box.classList.remove('expanded');
+                });
+                box.appendChild(btn);
+                songBtns.push(btn);
             });
-        });
-        
+            if (!songs.length) document.getElementById('songSelector').style.display = 'none';
+            else if (wantSong >= 0) playSong(Math.min(wantSong, songs.length - 1));
+        }).catch(() => { document.getElementById('songSelector').style.display = 'none'; });
+
         function playSong(index) {
+            if (!songs[index]) { wantSong = index; return; }
             // Stop all songs
             songs.forEach(s => {
                 s.pause();
@@ -706,16 +713,6 @@
             document.getElementById('songList').classList.toggle('expanded');
         });
 
-        // Song button clicks
-        songBtns.forEach((btn, index) => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation(); // Don't trigger pause
-                playSong(index);
-                // Collapse list on mobile after selection
-                document.getElementById('songList').classList.remove('expanded');
-            });
-        });
-        
         // Pause/resume on click/touch
         const pausedOverlay = document.getElementById('pausedOverlay');
         let remainingTime = 0;
@@ -778,10 +775,12 @@
             pausedOverlay.classList.remove('visible');
             startSlideshow();
             // Restart current song
-            songs[currentSong].currentTime = 0;
-            songs[currentSong].play().then(() => {
-                musicPlaying = true;
-            }).catch(() => {});
+            if (songs[currentSong]) {
+                songs[currentSong].currentTime = 0;
+                songs[currentSong].play().then(() => {
+                    musicPlaying = true;
+                }).catch(() => {});
+            }
         });
         
         // Console helper: testCat() jumps to cat scene for testing
