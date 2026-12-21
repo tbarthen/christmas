@@ -412,22 +412,24 @@ function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rot
 let introOn=false, coverT=-1, introTimer;
 function startIntro(ms){introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
+const coverImg=new Image();coverImg.src="cover.jpg";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
   const el=c.parentElement,w=Math.round(el.clientWidth*DPR),h=Math.round(el.clientHeight*DPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
   const x=c.getContext("2d"),k=w/1920,t=(now-coverT)/1000;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(k,0,0,k,0,0);
-  const g=Math.min(1,t/0.5);
+  const g=Math.max(0,Math.min(1,(t-1.45)/0.35)); // the wreath lights come on after the wink
   x.globalCompositeOperation="lighter";
   const ring=x.createRadialGradient(955,500,170,955,500,470);ring.addColorStop(0,"rgba(255,205,120,0)");ring.addColorStop(.45,"rgba(255,205,120,.36)");ring.addColorStop(1,"rgba(255,205,120,0)");
   x.globalAlpha=g*(0.85+0.15*Math.sin(t*5));x.fillStyle=ring;x.fillRect(480,30,950,950);
   for(const p of WREATH){const tw=0.5+0.5*Math.sin(t*p.sp*2+p.ph),f=tw*tw,r=(18+34*f)*p.s;x.globalAlpha=g*(0.35+0.65*f);x.drawImage(p.g?SPR_GOLD:SPR_WHITE,p.x-r,p.y-r,r*2,r*2);}
   x.globalCompositeOperation="source-over";x.globalAlpha=1;
   // wink: the cat's left eye (viewer's right) closes and opens once
-  const w0=0.8,cl=0.14,hold=0.45,op=0.2;let p=0;const tt=t-w0;
+  const w0=0.45,cl=0.14,hold=0.5,op=0.2;let p=0;const tt=t-w0;
   if(tt>0&&tt<cl)p=tt/cl;else if(tt>=cl&&tt<cl+hold)p=1;else if(tt>=cl+hold&&tt<cl+hold+op)p=1-(tt-cl-hold)/op;
   if(p>0){const ex=1008,ey=476,rx=23,ry=21;x.save();x.beginPath();x.ellipse(ex,ey,rx,ry,0,0,6.283);x.clip();
-    const lg=x.createLinearGradient(0,ey-ry,0,ey+ry);lg.addColorStop(0,"#1c130d");lg.addColorStop(.6,"#3a2717");lg.addColorStop(1,"#6a4726");
-    x.fillStyle=lg;x.fillRect(ex-rx,ey-ry,rx*2,ry*2*p+ (p>=1?4:0));
-    x.strokeStyle="rgba(150,105,60,.55)";x.lineWidth=1.2;for(let i=-3;i<=3;i++){x.beginPath();x.moveTo(ex+i*6,ey-ry);x.lineTo(ex+i*6.6+2,ey-ry+ry*2*p);x.stroke();}
+    // the lid is real fur from the cover art, taken from just above the eye, sliding down over it
+    if(coverImg.complete&&coverImg.naturalWidth){const sy=ey-ry*3-6;x.drawImage(coverImg,ex-rx,sy,rx*2,ry*2,ex-rx,ey-ry-ry*2*(1-p),rx*2,ry*2);
+      x.fillStyle="rgba(20,12,6,.22)";x.fillRect(ex-rx,ey-ry,rx*2,ry*2*p);}
+    else{x.fillStyle="#3a2a1c";x.fillRect(ex-rx,ey-ry,rx*2,ry*2*p);}
     x.restore();
     if(p>0.6){x.strokeStyle="#0c0806";x.lineWidth=3.2;x.lineCap="round";x.globalAlpha=(p-0.6)/0.4;x.beginPath();x.moveTo(ex-rx+2,ey+2);x.quadraticCurveTo(ex,ey+ry*0.75,ex+rx-2,ey+1);x.stroke();x.globalAlpha=1;}}
   x.setTransform(1,0,0,1,0,0);}
