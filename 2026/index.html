@@ -31,9 +31,9 @@ body.opened #bgCover{opacity:0}
 .pop canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 #sky{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:url(skymask.png);mask-image:url(skymask.png);-webkit-mask-size:100% 100%;mask-size:100% 100%}
 #sky canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(.4px)}
-#hats{position:absolute;inset:0;pointer-events:none;filter:brightness(.8) saturate(.82) sepia(.12) blur(.25px)}
-#hats svg{position:absolute;overflow:visible;transform-origin:50% 75%;opacity:0;transform:translateY(-60%) rotate(var(--r));transition:transform .9s cubic-bezier(.3,1.5,.5,1),opacity .4s ease}
-#hats.on svg{opacity:1;transform:translateY(0) rotate(var(--r))}
+#hats{position:absolute;inset:0;pointer-events:none}
+#hats img{position:absolute;height:auto;transform-origin:41.7% 81.9%;opacity:0;transform:translateY(-60%) rotate(var(--r)) scaleX(var(--f));transition:transform .9s cubic-bezier(.3,1.5,.5,1),opacity .4s ease}
+#hats.on img{opacity:1;transform:translateY(0) rotate(var(--r)) scaleX(var(--f))}
 .btn:disabled{opacity:.5;cursor:default}
 #greeting{position:absolute;right:3.5%;top:calc(3.5% + var(--ct));width:34%;text-align:center;pointer-events:none;
   transform:translateY(-8%) scale(.94);opacity:0;transition:transform 2.6s cubic-bezier(.25,1.1,.4,1),opacity 2.2s ease}
@@ -230,53 +230,14 @@ resize();requestAnimationFrame(draw);
 
 
 // --- hats
-const HEADS=[[124,3,59,-4,0],[254,22,62,3,-4],[364,14,54,-2,-2],[491,35,64,4,-12],[576,39,68,-3,-12],[667,46,72,5,-10]]; // x,y,headW in fam.webp px (794x604), tilt
+const HEADS=[[124,22,58,-5],[254,40,58,3],[365,33,54,-2],[490,54,60,4],[572,57,58,-3],[667,69,66,5]]; // head centre x, hat-brim y, head width (fam.webp px), tilt
 const FW=774,FH=604;
-const HAT={
- santa:`<svg viewBox="-12 -40 150 140"><defs>
-  <linearGradient id="sR" x1="0" y1="0" x2="1" y2=".9"><stop offset="0" stop-color="#e2463c"/><stop offset=".35" stop-color="#c01f24"/><stop offset=".75" stop-color="#8c0d15"/><stop offset="1" stop-color="#4a050b"/></linearGradient>
-  <linearGradient id="sF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#efe9e0"/><stop offset="1" stop-color="#b9b0a4"/></linearGradient>
-  <radialGradient id="sP" cx=".38" cy=".32" r=".75"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#eee7dc"/><stop offset="1" stop-color="#a99f92"/></radialGradient>
-  <filter id="fluff" x="-25%" y="-40%" width="150%" height="180%"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="3" seed="4" result="n"/>
-   <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" result="d"/>
-   <feTurbulence type="fractalNoise" baseFrequency="1.4" numOctaves="2" seed="7" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 .78  0 0 0 0 .76  0 0 0 0 .72  -1.6 0 0 0 1.25" result="spk"/>
-   <feComposite in="spk" in2="d" operator="in" result="s2"/><feMerge><feMergeNode in="d"/><feMergeNode in="s2"/></feMerge></filter>
-  <filter id="velv" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="2.2" numOctaves="1" seed="2" result="t"/>
-   <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .45 0 0 0 -.12" result="tt"/><feComposite in="tt" in2="SourceGraphic" operator="in" result="tx"/>
-   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>
-  <filter id="soft"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
-  <path d="M2,98 C30,86 72,86 98,98 C72,96 30,96 2,104 Z" fill="#000" opacity=".5" filter="url(#soft)"/>
-  <g filter="url(#velv)">
-   <path d="M6,80 C8,46 30,8 66,-6 C92,-15 116,-4 125,22 C128,31 125,40 119,43 C116,31 108,23 97,24 C95,44 96,62 96,80 C70,70 30,70 6,80 Z" fill="url(#sR)"/>
-   <path d="M66,-6 C82,0 93,10 97,24 C90,24 84,28 82,34 C80,18 74,6 66,-6 Z" fill="#5a060d" opacity=".55"/>
-   <path d="M18,72 C24,46 40,18 62,2" stroke="#ff8a76" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round"/>
-   <path d="M44,76 C50,56 58,38 70,26" stroke="#3a0207" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
-   <path d="M78,76 C78,58 80,44 84,34" stroke="#3a0207" stroke-opacity=".3" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-  <g filter="url(#fluff)"><circle cx="121" cy="47" r="14" fill="url(#sP)"/>
-   <path d="M-6,86 C-8,74 2,66 14,64 C38,59 66,59 88,63 C102,66 110,74 106,88 C104,96 98,99 92,96 C70,86 30,86 6,98 C-2,100 -6,94 -6,86 Z" fill="url(#sF)"/></g></svg>`,
- elf:`<svg viewBox="-12 -40 150 140"><defs>
-  <linearGradient id="eG" x1="0" y1="0" x2="1" y2=".9"><stop offset="0" stop-color="#3cae55"/><stop offset=".4" stop-color="#1f8a3a"/><stop offset=".8" stop-color="#11602a"/><stop offset="1" stop-color="#0a3a18"/></linearGradient>
-  <linearGradient id="eC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0383c"/><stop offset=".6" stop-color="#b3181f"/><stop offset="1" stop-color="#6e0a10"/></linearGradient>
-  <radialGradient id="eB" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff6c4"/><stop offset=".35" stop-color="#f0c650"/><stop offset=".8" stop-color="#9c7016"/><stop offset="1" stop-color="#5a3f08"/></radialGradient>
-  <filter id="felt" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency="1.8" numOctaves="2" seed="5" result="t"/>
-   <feColorMatrix in="t" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .5 0 0 0 -.14" result="tt"/><feComposite in="tt" in2="SourceGraphic" operator="in" result="tx"/>
-   <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="tx"/></feMerge></filter>
-  <filter id="soft2"><feGaussianBlur stdDeviation="3.5"/></filter></defs>
-  <path d="M2,94 C30,84 72,84 98,94 C72,94 30,94 2,100 Z" fill="#000" opacity=".5" filter="url(#soft2)"/>
-  <g filter="url(#felt)">
-   <path d="M6,80 C20,44 40,8 64,-18 C78,-33 96,-36 106,-26 C110,-22 110,-16 106,-13 C100,-19 92,-20 86,-14 C86,12 92,46 96,80 C70,70 30,70 6,80 Z" fill="url(#eG)"/>
-   <path d="M64,-18 C74,-24 82,-20 86,-14 C82,6 84,30 88,52 C80,30 72,4 64,-18 Z" fill="#06310f" opacity=".45"/>
-   <path d="M22,72 C32,46 46,18 62,-4" stroke="#8de59a" stroke-opacity=".25" stroke-width="7" fill="none" stroke-linecap="round"/>
-   <path d="M-5,74 C20,62 78,61 105,73 L105,84 L99,98 L91,84 L83,95 L75,82 L67,92 L59,81 L50,91 L41,81 L33,92 L25,82 L17,95 L9,84 L1,98 L-5,84 Z" fill="url(#eC)"/>
-   <path d="M-5,74 C20,62 78,61 105,73 L105,78 C78,66 20,67 -5,79 Z" fill="#e9b93e"/>
-   <path d="M-3,82 C24,70 76,69 103,80" stroke="#f3d27a" stroke-width="1.2" stroke-dasharray="3 3" fill="none" opacity=".8"/></g>
-  <circle cx="107" cy="-13" r="9" fill="url(#eB)"/><path d="M101,-10 C104,-7 110,-7 113,-10" stroke="#3d2a05" stroke-width="1.4" fill="none"/>
-  <circle cx="104" cy="-16" r="2.4" fill="#fff" opacity=".85"/></svg>`};
+for(const n of["santa","elf"]){const im=new Image();im.src="hats/"+n+".webp";} // preload
 const hatsEl=$("hats"); let hatMode=0; const HM=["none","santa","elf"];
 function renderHats(){const m=HM[hatMode];$("hatsBtn").textContent="Hats: "+({none:"none",santa:"Santa",elf:"elf"})[m];
   if(m==="none"){hatsEl.classList.remove("on");return;}
-  hatsEl.innerHTML=HEADS.map(([x,y,w,r,dy])=>{y+=dy;const bw=w*1.4, s=bw/116, wpx=150*s, hpx=140*s, left=x-(-12+52)*s-wpx/2+ (52*s), top=y+0.52*w-(80+40)*s;
-    return HAT[m].replace("<svg ",`<svg style="left:${(x-wpx*0.41)/FW*100}%;top:${top/FH*100}%;width:${wpx/FW*100}%;height:${hpx/FH*100}%;--r:${r}deg" `)}).join("");
+  hatsEl.innerHTML=HEADS.map(([x,y,w,r],i)=>{const sc=(w*1.1/2)/80, flip=[1,-1,1,-1,-1,1][i];
+    return `<img alt="" src="hats/${m}.webp" style="left:${(x-150*sc)/FW*100}%;top:${(y-262*sc)/FH*100}%;width:${360*sc/FW*100}%;--r:${r}deg;--f:${flip}">`}).join("");
   hatsEl.classList.remove("on"); void hatsEl.offsetWidth; requestAnimationFrame(()=>hatsEl.classList.add("on"));}
 $("hatsBtn").onclick=()=>{hatMode=(hatMode+1)%3;renderHats();};
 
@@ -284,89 +245,93 @@ $("hatsBtn").onclick=()=>{hatMode=(hatMode+1)%3;renderHats();};
 // --- Santa sound: duck the music, sleigh bells that travel with the sleigh, "Ho ho ho!"
 let AC=null, bellBus=null, bellPan=null, bellTimer=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==="suspended")AC.resume();return AC;}
-function jingle(a,t,g){ // one shake of a cluster of small bells
-  for(let b=0;b<4;b++){const f0=2300+Math.random()*2600, tt=t+Math.random()*0.03;
-    for(const m of[1,1.51,2.27,2.98]){const o=a.createOscillator(),e=a.createGain();o.type="sine";o.frequency.value=f0*m*(1+Math.random()*0.004);
-      e.gain.setValueAtTime(0.0001,tt);e.gain.exponentialRampToValueAtTime(g*0.05/m,tt+0.004);e.gain.exponentialRampToValueAtTime(0.0001,tt+0.18+0.2/m);
-      o.connect(e).connect(bellBus);o.start(tt);o.stop(tt+0.5);}}
-  const n=a.createBuffer(1,a.sampleRate*0.06,a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
-  const src=a.createBufferSource(),hp=a.createBiquadFilter(),ng=a.createGain();src.buffer=n;hp.type="highpass";hp.frequency.value=6000;ng.gain.value=g*0.25;
-  src.connect(hp).connect(ng).connect(bellBus);src.start(t);}
-function startBells(ms){const a=ac();if(!a)return;bellBus=a.createGain();bellPan=a.createStereoPanner?a.createStereoPanner():null;
-  if(bellPan){bellBus.connect(bellPan).connect(a.destination);}else bellBus.connect(a.destination);
-  const t0=a.currentTime,dur=ms/1000;bellBus.gain.setValueAtTime(0.0001,t0);bellBus.gain.exponentialRampToValueAtTime(0.9,t0+dur*0.3);
-  bellBus.gain.setValueAtTime(0.9,t0+dur*0.62);bellBus.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  let t=t0+0.05,k=0;while(t<t0+dur){jingle(a,t,0.8+0.4*Math.random());t+= (k%3===2)?0.30:0.15;k++;}}
+let bellBuf=null, bellLoading=false;
+function loadBells(){const a=ac();if(!a||bellBuf||bellLoading)return;bellLoading=true;
+  fetch("sfx/sleigh.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(b=>{bellBuf=b}).catch(()=>{bellLoading=false});}
+function startBells(ms,tries){const a=ac();if(!a)return;
+  if(!bellBuf){loadBells();if((tries||0)<20)setTimeout(()=>startBells(ms-150,(tries||0)+1),150);return;}
+  const src=a.createBufferSource();src.buffer=bellBuf;bellBus=a.createGain();bellPan=a.createStereoPanner?a.createStereoPanner():null;
+  src.connect(bellBus);if(bellPan){bellBus.connect(bellPan).connect(a.destination);}else bellBus.connect(a.destination);
+  const t0=a.currentTime,dur=Math.max(2,ms/1000);  // far away, passing close, fading off
+  bellBus.gain.setValueAtTime(0.0001,t0);bellBus.gain.exponentialRampToValueAtTime(0.8,t0+dur*0.35);
+  bellBus.gain.setValueAtTime(0.8,t0+dur*0.6);bellBus.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  src.start(t0);src.stop(t0+dur+0.1);}
 function santaPan(p){if(bellPan&&AC)bellPan.pan.setTargetAtTime(Math.max(-1,Math.min(1,p*0.85)),AC.currentTime,0.1);}
-const hoho=new Audio("sfx/hohoho.mp3");hoho.preload="auto";let hohoOK=false;hoho.addEventListener("canplaythrough",()=>hohoOK=true);
 function santaSound(){if(!musicOn)return;const FLY=14000;
   const wasPlaying=!audio.paused; if(wasPlaying)fadeVol(0,1200);
   startBells(FLY*0.95);
-  setTimeout(()=>{if(hohoOK){hoho.currentTime=0;hoho.volume=0.95;hoho.play().catch(()=>{});}},FLY*0.42);
   setTimeout(()=>{if(musicOn&&opened&&wasPlaying)playMusic();},FLY*0.97);}
 
 // --- Santa's sleigh across the window
 const skyCv=$("skyCv"); let santaT=-1;
-// reindeer and sleigh as moonlit silhouettes with a little colour; drawn facing left (the canvas is mirrored)
+// reindeer and sleigh: dark, moonlit shapes with a cool rim of light along their backs; drawn facing left (the canvas is mirrored)
 const P=d=>new Path2D(d);
+function rimFill(ctx,path,fill,rim){ctx.save();ctx.translate(0.2,-0.75);ctx.fillStyle=rim||"rgba(190,208,255,.42)";ctx.fill(path);ctx.restore();ctx.fillStyle=fill;ctx.fill(path);}
 const DEER={
- body:P("M-26,-2 C-27,-9 -22,-14 -14,-15 C-4,-15 10,-13 22,-13 C30,-13 35,-8 34,-1 C33,5 28,9 22,9 C14,10 4,8 -6,8 C-14,9 -22,6 -26,-2 Z"),
- neck:P("M-27,-3 C-31,-11 -34,-20 -36,-28 L-27,-34 C-24,-25 -19,-17 -11,-14 Z"),
- ruff:P("M-32,-24 C-35,-17 -32,-10 -27,-6 L-24,-12 C-27,-15 -29,-19 -29,-24 Z"),
- head:P("M-28,-36 C-33,-38 -40,-35 -46,-30 C-49,-28 -48,-24 -44,-24 C-40,-24 -34,-26 -29,-28 C-26,-30 -25,-34 -28,-36 Z"),
- ear:P("M-27,-35 L-19,-39 L-23,-31 Z"),
- tail:P("M33,-8 L39,-12 L36,-3 Z"),
- ant:P("M-29,-36 C-28,-44 -24,-52 -16,-58 M-27,-44 L-34,-50 M-24,-50 L-28,-58 M-20,-55 L-20,-63 M-31,-36 C-32,-45 -30,-52 -24,-60 M-31,-46 L-38,-52 M-29,-52 L-34,-60")};
+ body:P("M-23,-12 C-10,-17 12,-16 26,-14 C33,-13 37,-7 35,-1 C33,5 27,6 21,5 C11,5 3,9 -8,9 C-18,9 -27,6 -28,-2 C-29,-7 -27,-10 -23,-12 Z"),
+ neck:P("M-28,-2 C-33,-11 -37,-21 -40,-30 L-32,-37 C-29,-27 -23,-18 -13,-14 Z"),
+ ruff:P("M-36,-25 C-39,-17 -35,-8 -29,-2 L-24,-9 C-28,-13 -31,-19 -31,-26 Z"),
+ head:P("M-31,-39 C-36,-41 -43,-38 -50,-33 C-53,-31 -52,-27 -49,-27 C-44,-27 -38,-29 -33,-31 C-30,-33 -29,-37 -31,-39 Z"),
+ ear:P("M-31,-38 L-23,-43 L-26,-34 Z"),
+ tail:P("M34,-9 L40,-13 L37,-4 Z"),
+ beam:P("M-32,-39 C-32,-48 -28,-57 -18,-64 M-33,-39 C-35,-49 -33,-58 -26,-67"),
+ tine:P("M-31,-47 L-39,-52 M-28,-54 L-34,-62 M-22,-60 L-24,-69 M-18,-64 L-12,-70 M-34,-49 L-41,-56 M-31,-58 L-37,-66 M-26,-67 L-22,-74")};
 function leg(ctx,x0,y0,a1,l1,a2,l2,w){const x1=x0+Math.cos(a1)*l1,y1=y0+Math.sin(a1)*l1,x2=x1+Math.cos(a2)*l2,y2=y1+Math.sin(a2)*l2;
-  ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.lineWidth=w*0.7;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
-  ctx.beginPath();ctx.arc(x2,y2,w*0.55,0,6.283);ctx.fill();}
+  const nx=-Math.sin(a1),ny=Math.cos(a1);
+  ctx.beginPath();ctx.moveTo(x0+nx*w*.5,y0+ny*w*.5);ctx.lineTo(x1+nx*w*.22,y1+ny*w*.22);ctx.lineTo(x1-nx*w*.22,y1-ny*w*.22);ctx.lineTo(x0-nx*w*.5,y0-ny*w*.5);ctx.fill(); // tapering thigh / forearm
+  ctx.lineWidth=w*0.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();                                          // slim cannon bone
+  const f=ctx.fillStyle;ctx.fillStyle="#0b0908";ctx.beginPath();ctx.ellipse(x2+Math.cos(a2)*1.2,y2+Math.sin(a2)*1.2,w*0.32,w*0.42,a2,0,6.283);ctx.fill();ctx.fillStyle=f;}
 function deer(_,ctx,px,py,k,ph,lead,sh){sh=sh||1;const C=(r,g,b)=>`rgb(${r*sh|0},${g*sh|0},${b*sh|0})`;
-  ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.rotate(-0.04+0.05*Math.sin(ph*0.5));
-  const g=Math.sin(ph), c=Math.cos(ph);
-  ctx.lineCap="round";ctx.lineJoin="round";
-  // far legs first (a touch darker)
-  ctx.fillStyle=ctx.strokeStyle=C(30,22,17);
-  leg(ctx,-17,5,2.2+0.35*g,11,2.9+0.5*g,10,4.2); leg(ctx,20,5,0.9-0.3*g,12,0.35-0.3*g,10,4.6);
-  ctx.fillStyle=ctx.strokeStyle=C(46,34,25);
-  ctx.fill(DEER.body);ctx.fill(DEER.neck);ctx.fill(DEER.head);ctx.fill(DEER.ear);ctx.fill(DEER.tail);
-  ctx.fillStyle=C(70,58,48);ctx.fill(DEER.ruff);ctx.fillStyle=C(46,34,25);
-  // near legs: front reaching forward, hind stretched back, swapping as they gallop
-  leg(ctx,-20,4,2.5-0.4*c,12,3.0-0.6*c,10,4.6); leg(ctx,24,4,0.7+0.35*c,13,0.2+0.4*c,10,5);
-  // pale belly and rump catch a little moonlight
-  ctx.fillStyle="rgba(150,135,120,.25)";ctx.beginPath();ctx.ellipse(31,-6,2.6,3.6,0,0,6.283);ctx.fill();
-  // antlers
-  ctx.strokeStyle=C(62,50,38);ctx.lineWidth=2.2;ctx.stroke(DEER.ant);
-  // harness with a gold bell
-  ctx.strokeStyle=C(70,16,20);ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-22,-8);ctx.quadraticCurveTo(-18,2,-14,7);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(-14,-11);ctx.lineTo(30,-9);ctx.stroke();
-  ctx.fillStyle=C(190,150,70);ctx.beginPath();ctx.arc(-17,4,2.2,0,6.283);ctx.fill();
-  ctx.fillStyle="#1a120c";ctx.beginPath();ctx.arc(-44.5,-24.5,1.4,0,6.283);ctx.fill(); // nose
-  ctx.fillStyle="#0c0806";ctx.beginPath();ctx.arc(-33,-29,1,0,6.283);ctx.fill();      // eye
-  if(lead){const n=ctx.createRadialGradient(-45,-24,0,-45,-24,11);n.addColorStop(0,"rgba(255,90,70,1)");n.addColorStop(.3,"rgba(255,40,30,.7)");n.addColorStop(1,"rgba(255,0,0,0)");
-    ctx.fillStyle=n;ctx.beginPath();ctx.arc(-45,-24,11,0,6.283);ctx.fill();}
+  ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.rotate(-0.05+0.06*Math.sin(ph*0.5));
+  const g=Math.sin(ph), c=Math.cos(ph);ctx.lineCap="round";ctx.lineJoin="round";
+  const far=C(22,18,17);ctx.fillStyle=ctx.strokeStyle=far;
+  leg(ctx,-18,4,2.45+0.2*g,13,3.0+0.3*g,12,5.4); leg(ctx,23,3,0.62-0.18*g,14,0.2-0.26*g,12,5.8);
+  const coat=ctx.createLinearGradient(0,-16,0,10);coat.addColorStop(0,C(74,62,54));coat.addColorStop(.4,C(50,40,33));coat.addColorStop(1,C(22,17,14));
+  rimFill(ctx,DEER.body,coat);rimFill(ctx,DEER.neck,coat);rimFill(ctx,DEER.head,C(60,50,44));rimFill(ctx,DEER.ear,C(50,42,37));ctx.fillStyle=C(120,112,106);ctx.fill(DEER.tail);
+  const rf=ctx.createLinearGradient(-38,-26,-26,-4);rf.addColorStop(0,C(112,103,96));rf.addColorStop(1,C(62,53,46));ctx.fillStyle=rf;ctx.fill(DEER.ruff); // pale winter mane
+  ctx.fillStyle=ctx.strokeStyle=C(40,33,29);
+  leg(ctx,-21,3,2.7+0.2*c,14,2.75+0.34*c,12,5.8); leg(ctx,26,2,0.42-0.18*c,15,0.42-0.28*c,12,6.4);
+  ctx.strokeStyle=C(98,88,78);ctx.lineWidth=2;ctx.stroke(DEER.beam);ctx.lineWidth=1.4;ctx.stroke(DEER.tine);
+  ctx.strokeStyle="rgba(196,214,255,.35)";ctx.lineWidth=.7;ctx.save();ctx.translate(0,-1);ctx.stroke(DEER.beam);ctx.restore();
+  ctx.strokeStyle=C(58,14,18);ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(-25,-11);ctx.quadraticCurveTo(-21,0,-17,7);ctx.stroke();   // collar
+  ctx.strokeStyle=C(40,24,16);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(-17,-13);ctx.lineTo(32,-11);ctx.stroke();                  // trace along the back
+  ctx.fillStyle=C(176,140,70);for(const[bx,by]of[[-24,-6],[-21,1],[-18,6]]){ctx.beginPath();ctx.arc(bx,by,1.3,0,6.283);ctx.fill();}  // bells on the collar
+  ctx.fillStyle="#120d0b";ctx.beginPath();ctx.arc(-50.5,-29.5,1.5,0,6.283);ctx.fill();
+  ctx.fillStyle="#070505";ctx.beginPath();ctx.arc(-37,-34.5,1,0,6.283);ctx.fill();
+  if(lead){const n=ctx.createRadialGradient(-51,-29.5,0,-51,-29.5,9);n.addColorStop(0,"rgba(255,96,74,1)");n.addColorStop(.28,"rgba(255,44,34,.6)");n.addColorStop(1,"rgba(255,0,0,0)");
+    ctx.fillStyle=n;ctx.beginPath();ctx.arc(-51,-29.5,9,0,6.283);ctx.fill();}
   ctx.restore();}
 const SL={
- body:P("M-46,-10 C-42,-1 -32,3 -18,3 L32,3 C44,3 51,-5 53,-19 C55,-31 62,-40 67,-35 C70,-31 66,-27 62,-29 C59,-20 57,-12 50,-11 L-28,-11 C-34,-11 -38,-15 -37,-21 C-36,-28 -45,-31 -48,-25 C-50,-19 -49,-13 -46,-10 Z"),
- trim:P("M-44,-9 C-40,-2 -31,1 -18,1 L32,1 C43,1 49,-6 51,-19"),
- runner:P("M-60,11 C-67,9 -67,-1 -60,-1 M-60,11 L48,11 C58,11 60,5 57,2 M-34,3 L-36,11 M-4,3 L-4,11 M26,3 L28,11"),
- coat:P("M-4,-12 C-6,-30 2,-38 14,-38 C26,-38 30,-28 28,-12 Z"),
- arm:P("M-1,-30 C-10,-34 -16,-42 -18,-50 L-13,-52 C-11,-45 -6,-38 2,-35 Z"),
- head:P("M8,-44 m-6.5,0 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0"),
- beard:P("M2,-44 C1,-36 6,-31 11,-32 C16,-33 16,-38 15,-43 C12,-40 6,-40 2,-44 Z"),
- hat:P("M1,-48 C2,-58 10,-62 18,-58 C22,-56 25,-51 27,-47 L24,-46 C22,-50 19,-53 16,-53 C15,-51 15,-49 15,-48 Z"),
- sack:P("M26,-12 C22,-24 26,-36 36,-38 C46,-40 50,-30 47,-12 Z")};
-function sleigh(ctx,px,py,k){ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.lineCap="round";ctx.lineJoin="round";
-  ctx.fillStyle="#2a2018";ctx.fill(SL.sack);
-  ctx.fillStyle="#3e0b10";ctx.fill(SL.coat);ctx.fill(SL.arm);
-  ctx.fillStyle="#6f7484";ctx.beginPath();ctx.ellipse(-15,-51,3,2.6,0,0,6.283);ctx.fill(); // mitten cuff
-  ctx.fillStyle="#7d665a";ctx.fill(SL.head);
-  ctx.fillStyle="#8c92a2";ctx.fill(SL.beard);
-  ctx.fillStyle="#3e0b10";ctx.fill(SL.hat);
-  ctx.fillStyle="#8c92a2";ctx.fillRect(0,-49,16,3);ctx.beginPath();ctx.arc(27,-46,2.8,0,6.283);ctx.fill();
-  ctx.fillStyle="#34070c";ctx.fill(SL.body);
-  ctx.strokeStyle="#7d6428";ctx.lineWidth=1.5;ctx.stroke(SL.trim);
-  ctx.strokeStyle="#1c1c22";ctx.lineWidth=3;ctx.stroke(SL.runner);
-  ctx.strokeStyle="rgba(200,215,255,.35)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-58,10);ctx.lineTo(46,10);ctx.stroke(); // moonlight on the runner
+ body:P("M-52,-14 C-50,-2 -40,4 -24,4 L34,4 C46,4 52,-4 54,-18 C56,-34 62,-46 70,-44 C76,-42 74,-34 68,-34 C63,-26 62,-14 54,-12 L-30,-12 C-37,-12 -40,-17 -40,-23 C-40,-31 -50,-34 -54,-27 C-56,-22 -55,-17 -52,-14 Z"),
+ panel:P("M-34,-9 L46,-9 C48,-5 44,0 34,1 L-24,1 C-30,1 -34,-4 -34,-9 Z"),
+ trim:P("M-50,-13 C-47,-3 -38,2 -24,2 L34,2 C45,2 50,-5 52,-18 C54,-33 60,-43 68,-42"),
+ runner:P("M-64,14 C-74,13 -76,1 -67,-2 C-63,-3 -60,0 -62,3 M-64,14 L52,14 C62,14 66,8 62,4"),
+ struts:P("M-36,4 C-38,8 -40,11 -42,14 M-4,4 L-4,14 M28,4 C30,8 32,11 34,14"),
+ coat:P("M-6,-12 C-9,-30 0,-41 13,-41 C26,-41 31,-30 29,-12 Z"),
+ arm:P("M-3,-32 C-13,-33 -22,-37 -29,-42 L-26,-47 C-19,-43 -11,-40 0,-39 Z"),
+ cuff:P("M-30,-41 L-26,-48 L-22,-45 L-26,-39 Z"),
+ fur:P("M10,-41 C11,-30 11,-20 10,-12 L15,-12 C16,-20 16,-30 15,-41 Z"),
+ head:P("M9,-47 m-6.5,0 a6.5,6.8 0 1,0 13,0 a6.5,6.8 0 1,0 -13,0"),
+ beard:P("M2.5,-47 C1,-38 6,-32 11,-33 C17,-34 17,-40 15.5,-46 C12,-42 6,-42 2.5,-47 Z"),
+ hat:P("M2,-51 C3,-62 12,-66 20,-61 C25,-58 28,-53 30,-48 L26,-47 C24,-52 20,-56 17,-56 C16,-54 16,-52 16,-51 Z"),
+ band:P("M1,-52 L17,-52 L17,-48.5 L1,-48.5 Z"),
+ sack:P("M27,-12 C22,-26 25,-42 38,-45 C50,-47 55,-34 50,-12 Z")};
+function sleigh(ctx,px,py,k,tilt){ctx.save();ctx.translate(px,py);ctx.scale(k,k);ctx.rotate(tilt||0);ctx.lineCap="round";ctx.lineJoin="round";
+  const sk=ctx.createLinearGradient(24,-46,52,-12);sk.addColorStop(0,"#5c4636");sk.addColorStop(1,"#1e1611");rimFill(ctx,SL.sack,sk);
+  ctx.strokeStyle="rgba(10,8,6,.5)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(33,-40);ctx.quadraticCurveTo(36,-28,33,-14);ctx.moveTo(43,-41);ctx.quadraticCurveTo(47,-28,44,-14);ctx.stroke();
+  const ct=ctx.createLinearGradient(0,-42,0,-12);ct.addColorStop(0,"#7a1620");ct.addColorStop(1,"#35080c");
+  rimFill(ctx,SL.coat,ct);rimFill(ctx,SL.arm,"#5a1018");
+  ctx.fillStyle="#9aa2b6";ctx.fill(SL.fur);ctx.fill(SL.cuff);
+  ctx.fillStyle="#1a1210";ctx.beginPath();ctx.ellipse(-31,-45,3.2,2.8,0,0,6.283);ctx.fill();   // mitten
+  ctx.fillStyle="#8c7062";ctx.fill(SL.head);
+  ctx.fillStyle="#aab2c4";ctx.fill(SL.beard);
+  rimFill(ctx,SL.hat,"#6a121a");ctx.fillStyle="#aab2c4";ctx.fill(SL.band);ctx.beginPath();ctx.arc(29.5,-47,3,0,6.283);ctx.fill();
+  const bd=ctx.createLinearGradient(0,-40,0,6);bd.addColorStop(0,"#6e1118");bd.addColorStop(.5,"#450a0f");bd.addColorStop(1,"#1e0406");
+  rimFill(ctx,SL.body,bd);
+  ctx.fillStyle="rgba(0,0,0,.22)";ctx.fill(SL.panel);
+  ctx.strokeStyle="#8f7330";ctx.lineWidth=1.3;ctx.stroke(SL.trim);
+  ctx.strokeStyle="#15151a";ctx.lineWidth=1.8;ctx.stroke(SL.struts);ctx.lineWidth=2.8;ctx.stroke(SL.runner);
+  ctx.strokeStyle="rgba(200,216,255,.5)";ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-62,12.6);ctx.lineTo(50,12.6);ctx.stroke();
   ctx.restore();}
 const trail=[];
 function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
@@ -375,21 +340,22 @@ function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.hei
   const t=(now-santaT)/14000; if(t>1.15){santaT=-1;$("santaBtn").disabled=false;trail.length=0;x.setTransform(1,0,0,1,0,0);return;}
   santaPan(-1+2*(1-(1.02-Math.min(t,1)*0.86)));
   const u=Math.min(t,1), X=(1.02-u*0.86)*W, Y=(0.335-u*0.10+0.012*Math.sin(u*12))*H, k=W/1920*1.2;
-  // sparkle trail
-  if(t<1&&Math.random()<0.6)trail.push({x:X+185*k+Math.random()*10*k,y:Y+20*k+(Math.random()-.5)*8*k,a:0.8,r:(0.6+Math.random()*1.2)*k});
+  // silhouette with a faint moonlit glow so it reads against the night sky
+  x.shadowBlur=0; const tilt=0.06*Math.cos(u*12);
+  const ph=now/95;
+  sleigh(x,X+128*k,Y+8*k,k,tilt);
+  x.strokeStyle="#2c1a12";x.lineWidth=1*k;x.beginPath();x.moveTo(X+98*k,Y-36*k);x.quadraticCurveTo(X+50*k,Y-4*k,X+2*k,Y-14*k);x.lineTo(X-212*k,Y-22*k);x.stroke();x.beginPath();x.moveTo(X+64*k,Y+8*k);x.lineTo(X+12*k,Y+2*k);x.stroke(); // reins and shaft
+  for(let i=0;i<4;i++){const dx=X+22*k-i*76*k, dy=Y-6*k-i*2*k+Math.sin(ph*0.5+i)*2*k;
+    deer(x,x,dx+7*k,dy-5*k,k*0.96,ph+i*0.9+0.6,false,0.55); // partner on the far side
+    deer(x,x,dx,dy,k,ph+i*0.9,i===3);}
+  x.globalCompositeOperation="source-atop";x.fillStyle="rgba(10,14,34,.42)";x.fillRect(0,0,W,H);   // night falls on them
   x.globalCompositeOperation="lighter";
+  if(t<1&&Math.random()<0.6)trail.push({x:X+190*k+Math.random()*10*k,y:Y+22*k+(Math.random()-.5)*8*k,a:0.8,r:(0.6+Math.random()*1.2)*k});
   for(const p of trail){p.a*=0.965;p.y+=0.3*k;x.globalAlpha=p.a*0.7;x.drawImage(SPR_WARM,p.x-p.r*5,p.y-p.r*5,p.r*10,p.r*10);}
   while(trail.length&&trail[0].a<0.03)trail.shift();
-  x.globalCompositeOperation="source-over";x.globalAlpha=1;
-  // silhouette with a faint moonlit glow so it reads against the night sky
-  x.shadowColor="rgba(190,210,255,.32)"; x.shadowBlur=2.5*k;
-  const ph=now/95;
-  sleigh(x,X+120*k,Y+10*k,k);
-  x.strokeStyle="#4a2a1a";x.lineWidth=1.3*k;x.beginPath();x.moveTo(X+112*k,Y-12*k);x.quadraticCurveTo(X+60*k,Y+6*k,X-200*k,Y-16*k);x.stroke(); // reins
-  for(let i=0;i<4;i++){const dx=X+22*k-i*76*k, dy=Y-6*k-i*2*k+Math.sin(ph*0.5+i)*2*k;
-    if(i<3)deer(x,x,dx+5*k,dy-4*k,k*0.97,ph+i*0.9+0.5,false,0.6); // partner on the far side
-    deer(x,x,dx,dy,k,ph+i*0.9,i===3);}
-  x.shadowBlur=0;x.setTransform(1,0,0,1,0,0);}
+  {const nx=X+22*k-3*76*k-51*k, ny=Y-6*k-6*k+Math.sin(ph*0.5+3)*2*k-27*k, r=11*k;x.globalAlpha=1;   // Rudolph's nose still glows
+   const n=x.createRadialGradient(nx,ny,0,nx,ny,r);n.addColorStop(0,"rgba(255,110,84,1)");n.addColorStop(.3,"rgba(255,44,34,.55)");n.addColorStop(1,"rgba(255,0,0,0)");x.fillStyle=n;x.fillRect(nx-r,ny-r,2*r,2*r);}
+  x.globalCompositeOperation="source-over";x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);}
 $("santaBtn").onclick=()=>{if(santaT>=0)return;santaT=performance.now();$("santaBtn").disabled=true;santaSound();};
 
 // --- open / pop-up sequence
@@ -402,7 +368,7 @@ function popAll(){timers.forEach(clearTimeout);timers=[];
   timers.push(setTimeout(()=>{lightsReady=true},5600));
   timers.push(setTimeout(()=>{$("controls").classList.add("show");$("credits").classList.add("show");},6400));
 }
-function openCard(){if(opened)return;opened=true;introOn=false;document.body.classList.add("opened");lightsReady=false;cover.classList.add("open");if(audio.paused)playMusic();
+function openCard(){if(opened)return;opened=true;introOn=false;document.body.classList.add("opened");lightsReady=false;cover.classList.add("open");if(audio.paused)playMusic();loadBells();
   $("controls").classList.add("show");$("credits").classList.add("show");setTimeout(()=>{if(opened)coverT=-1},3200);setTimeout(popAll,1300);setTimeout(resize,1400);}
 function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rotate")||e.target.closest("#controls")))return;
   if(e.type==="pointerup"&&e.pointerType==="mouse")return; if(introOn)return;
