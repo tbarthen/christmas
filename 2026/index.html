@@ -154,7 +154,7 @@ function setCredits(){const c=SONGS.filter(s=>s.credit).map(s=>s.credit).join(" 
 setCredits();
 function loadSong(i){songIdx=i;audio.src=SONGS[i].file;audio.load();save();}
 loadSong(songIdx);
-function playMusic(){if(!musicOn)return;audio.volume=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{});fadeVol(0.7,1500);}
+function playMusic(ms){if(!musicOn)return;audio.volume=0;const p=audio.play();if(p&&p.catch)p.catch(()=>{});fadeVol(0.7,ms||1500);}
 let fadeT;function fadeVol(to,ms){clearInterval(fadeT);const from=audio.volume,st=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st)/ms);audio.volume=from+(to-from)*k;if(k>=1){clearInterval(fadeT);if(to===0)audio.pause();}},40);}
 sel.addEventListener("change",()=>{loadSong(+sel.value);if(musicOn&&opened)playMusic();});
 
@@ -255,14 +255,14 @@ function startBells(ms,tries){const a=ac();if(!a)return;
   const src=a.createBufferSource();src.buffer=bellBuf;bellBus=a.createGain();bellPan=a.createStereoPanner?a.createStereoPanner():null;
   src.connect(bellBus);if(bellPan){bellBus.connect(bellPan).connect(a.destination);}else bellBus.connect(a.destination);
   const t0=a.currentTime,dur=Math.max(2,ms/1000);  // far away, passing close, fading off
-  bellBus.gain.setValueAtTime(0.0001,t0);bellBus.gain.exponentialRampToValueAtTime(0.8,t0+dur*0.35);
-  bellBus.gain.setValueAtTime(0.8,t0+dur*0.6);bellBus.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  bellBus.gain.setValueAtTime(0.004,t0);bellBus.gain.exponentialRampToValueAtTime(0.8,t0+dur*0.36);
+  bellBus.gain.setValueAtTime(0.8,t0+dur*0.6);bellBus.gain.linearRampToValueAtTime(0.3,t0+dur*0.82);bellBus.gain.linearRampToValueAtTime(0,t0+dur);
   src.start(t0);src.stop(t0+dur+0.1);}
 function santaPan(p){if(bellPan&&AC)bellPan.pan.setTargetAtTime(Math.max(-1,Math.min(1,p*0.85)),AC.currentTime,0.1);}
 function santaSound(){if(!musicOn)return;const FLY=14000;
-  const wasPlaying=!audio.paused; if(wasPlaying)fadeVol(0,1200);
-  startBells(FLY*0.95);
-  setTimeout(()=>{if(musicOn&&opened&&wasPlaying)playMusic();},FLY*0.97);}
+  const wasPlaying=!audio.paused; if(wasPlaying)fadeVol(0,4200);          // music eases away as the bells come in
+  startBells(FLY*0.97);
+  setTimeout(()=>{if(musicOn&&opened&&wasPlaying)playMusic(5500);},FLY*0.62);}  // and eases back in under the bells as they fade off
 
 // --- Santa's sleigh across the window
 const skyCv=$("skyCv"); let santaT=-1;
