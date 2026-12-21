@@ -412,7 +412,7 @@ function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rot
 let introOn=false, coverT=-1, introTimer;
 function startIntro(ms){introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
-const coverImg=new Image();coverImg.src="cover.jpg";
+const winkImg=new Image();winkImg.src="wink.png";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
   const el=c.parentElement,w=Math.round(el.clientWidth*DPR),h=Math.round(el.clientHeight*DPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
   const x=c.getContext("2d"),k=w/1920,t=(now-coverT)/1000;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(k,0,0,k,0,0);
@@ -425,13 +425,8 @@ function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.h
   // wink: the cat's left eye (viewer's right) closes and opens once
   const w0=0.45,cl=0.14,hold=0.5,op=0.2;let p=0;const tt=t-w0;
   if(tt>0&&tt<cl)p=tt/cl;else if(tt>=cl&&tt<cl+hold)p=1;else if(tt>=cl+hold&&tt<cl+hold+op)p=1-(tt-cl-hold)/op;
-  if(p>0){const ex=1008,ey=476,rx=23,ry=21;x.save();x.beginPath();x.ellipse(ex,ey,rx,ry,0,0,6.283);x.clip();
-    // the lid is real fur from the cover art, taken from just above the eye, sliding down over it
-    if(coverImg.complete&&coverImg.naturalWidth){const sy=ey-ry*3-6;x.drawImage(coverImg,ex-rx,sy,rx*2,ry*2,ex-rx,ey-ry-ry*2*(1-p),rx*2,ry*2);
-      x.fillStyle="rgba(20,12,6,.22)";x.fillRect(ex-rx,ey-ry,rx*2,ry*2*p);}
-    else{x.fillStyle="#3a2a1c";x.fillRect(ex-rx,ey-ry,rx*2,ry*2*p);}
-    x.restore();
-    if(p>0.6){x.strokeStyle="#0c0806";x.lineWidth=3.2;x.lineCap="round";x.globalAlpha=(p-0.6)/0.4;x.beginPath();x.moveTo(ex-rx+2,ey+2);x.quadraticCurveTo(ex,ey+ry*0.75,ex+rx-2,ey+1);x.stroke();x.globalAlpha=1;}}
+  if(p>0&&winkImg.complete&&winkImg.naturalWidth){ // painted closed eye, the lid coming down from the top
+    x.save();x.beginPath();x.rect(960,428,96,6+90*p);x.clip();x.globalAlpha=Math.min(1,p*1.6);x.drawImage(winkImg,960,428,96,96);x.restore();x.globalAlpha=1;}
   x.setTransform(1,0,0,1,0,0);}
 document.addEventListener("pointerup",anyTap);document.addEventListener("touchend",anyTap,{passive:true});document.addEventListener("click",anyTap);
 // full screen (phones): hides the browser bars so the card uses the whole landscape height
