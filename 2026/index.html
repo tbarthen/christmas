@@ -238,10 +238,10 @@ const hatsEl=$("hats"); let hatMode=0; const HM=["none","santa","elf"];
 function renderHats(){const m=HM[hatMode];$("hatsBtn").textContent="Hats: "+({none:"none",santa:"Santa",elf:"elf"})[m];
   if(m==="none"){hatsEl.classList.remove("on");famImg(false,250);return;}
   famImg(true,330);
-  const G={santa:{ay:276,half:108,fit:1.32,dy:7,tilt:6},elf:{ay:241,half:73,fit:1.18,dy:12,tilt:4}}[m];   // where the brim sits in the picture, and how wide it is
+  const G={santa:{ay:242,half:75,fit:1.18,dy:7,tilt:4},elf:{ay:241,half:73,fit:1.18,dy:12,tilt:4}}[m];   // where the brim sits in the picture, and how wide it is
   let prevF=0;
   const SIDE=[0,0,0,-1,1,1];   // Lisa, Patty and Mom stand close together, so their poms always fall away from a neighbour's face
-  hatsEl.innerHTML=HEADS.map(([x,y,w,r,cw],i)=>{y+=G.dy;if(m==="elf"&&cw)w=cw;   // a knit cap presses long hair flat, so on the ladies it is only as wide as the head
+  hatsEl.innerHTML=HEADS.map(([x,y,w,r,cw],i)=>{y+=G.dy;if(cw)w=cw;   // a knit cap presses long hair flat, so on the ladies it is only as wide as the head
     const sc=(w*G.fit/2)/G.half;let flip=Math.random()<.5?-1:1;if(prevF===1&&flip===-1)flip=1;if(SIDE[i])flip=SIDE[i];prevF=flip; // neighbours' poms never point at each other   // pom falls to either side at random
     return `<img alt="" src="hats/${m}.webp" style="left:${(x-150*sc)/FW*100}%;top:${(y-G.ay*sc)/FH*100}%;width:${380*sc/FW*100}%;transform-origin:39.5% ${(G.ay/360*100).toFixed(1)}%;--r:${r*0.5+G.tilt*flip}deg;--f:${flip}">`}).join("");
   hatsEl.classList.remove("on"); void hatsEl.offsetWidth; requestAnimationFrame(()=>hatsEl.classList.add("on"));}
