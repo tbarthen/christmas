@@ -146,10 +146,10 @@ for(const n of ["tree","pres","fam"]){
 // --- songs
 const sel=$("songSel");
 sel.style.display="none";
-function setCredits(){const c=SONGS.filter(s=>s.credit).map(s=>s.credit).join(" \u00b7 ");$("credits").textContent=c?"Music: "+c:"";}
+function setCredits(){const c=SONGS[songIdx]?SONGS[songIdx].credit:"";$("credits").textContent=c?"Music: "+c:"";}
 let tryBase=0, badSongs=0;
 function songUrl(){return MUSIC[tryBase]+encodeURIComponent(SONGS[songIdx].file);}
-function loadSong(i){if(!SONGS[i])return;songIdx=i;tryBase=musicBase;audio.src=songUrl();audio.load();sel.value=i;save();}
+function loadSong(i){if(!SONGS[i])return;songIdx=i;tryBase=musicBase;audio.src=songUrl();audio.load();sel.value=i;setCredits();save();}
 const startAudio=()=>{const p=audio.play();if(p&&p.catch)p.catch(()=>{});};
 audio.addEventListener("loadeddata",()=>{musicBase=tryBase;badSongs=0;});
 audio.addEventListener("error",()=>{if(!SONGS[songIdx])return;const go=musicOn&&(opened||introOn);
@@ -164,7 +164,7 @@ fetch("songs.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
   if(!SONGS.length)return;
   SONGS.forEach((s,i)=>{const o=document.createElement("option");o.value=i;o.textContent="\u266B "+s.name;sel.appendChild(o)});
   const i=SONGS.findIndex(x=>x.file===savedSong);
-  sel.style.display="";setCredits();loadSong(i>=0?i:0);sel.value=songIdx;
+  sel.style.display="";loadSong(i>=0?i:0);sel.value=songIdx;
   if(musicOn&&opened)playMusic();
 }).catch(()=>{});
 const canFade=(()=>{const a=new Audio();a.volume=0.5;return a.volume===0.5;})();   // iPhones ignore volume set by a page
