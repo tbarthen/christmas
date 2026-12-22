@@ -9,7 +9,7 @@
 <meta property="og:description" content="Tap to open our Christmas card.">
 <meta property="og:image" content="cover.jpg?v=3">
 <link rel="preload" href="back.jpg?v=7" as="image">
-<link rel="preload" href="fam.webp?v=3" as="image">
+<link rel="preload" href="fam.webp?v=4" as="image">
 <style>
 @font-face{font-family:"Great Vibes";src:url("fonts/GreatVibes.woff2") format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -23,7 +23,7 @@ body.opened #bgCover{opacity:0}
 #wrap.fill{position:fixed;aspect-ratio:auto}
 #wrap.fill #stage{border-radius:0;box-shadow:none}
 #stage{position:absolute;inset:0;perspective:2200px;perspective-origin:50% 62%;overflow:hidden;border-radius:clamp(4px,0.8vw,12px);box-shadow:0 20px 60px rgba(0,0,0,.6)}
-.layer{position:absolute;background-size:100% 100%;will-change:transform}
+.layer{position:absolute;background-size:100% 100%}
 #back{inset:0;background-image:url(back.jpg?v=7)}
 #fireCv{position:absolute;left:83.3333%;top:59.2593%;width:10.4167%;height:18.5185%;opacity:0;pointer-events:none}
 #fireGlow{position:absolute;left:66%;top:44%;width:34%;height:56%;opacity:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 50% 50% at 62% 52%,rgba(255,150,50,.55),rgba(255,120,30,.22) 45%,rgba(255,110,20,0) 100%)}
@@ -42,6 +42,7 @@ body.opened #bgCover{opacity:0}
 #greeting{position:absolute;right:3.5%;top:calc(3.5% + var(--ct));width:34%;text-align:center;pointer-events:none;
   opacity:0;transition:opacity .5s ease}
 #greeting.up{opacity:1;transition-duration:.15s}
+#inner.zoom #greeting{opacity:0;transition:opacity .7s ease}#inner:not(.zoom) #greeting.up{transition:opacity .9s ease}
 /* each line is uncovered left to right along a slanted edge, as if written; the padding keeps the swashes and glow inside the mask */
 #greeting .w{display:inline-block;white-space:nowrap;padding:max(.5em,36px) max(.6em,36px);margin:calc(-1*max(.5em,36px)) calc(-1*max(.6em,36px))}
 #nib{position:absolute;left:0;top:0;width:3.4cqw;height:3.4cqw;margin:-1.7cqw 0 0 -1.7cqw;opacity:0;border-radius:50%;
@@ -67,7 +68,7 @@ body.opened #bgCover{opacity:0}
 #tap .ring::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #f6d98e;animation:ring 1.6s ease-out infinite}
 @keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(2.2);opacity:0}}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-#inner{position:absolute;inset:0;z-index:1}
+#inner{position:absolute;inset:0;z-index:1;transform-origin:0 0;transition:transform 2.4s cubic-bezier(.45,.05,.25,1)}
 #inner.dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55);transition:opacity 2.6s ease;pointer-events:none}
 #inner.lit::after{opacity:0}
 /* controls */
@@ -86,7 +87,8 @@ body.opened #bgCover{opacity:0}
 select.btn{appearance:none;-webkit-appearance:none;padding-right:1.6em;background-image:linear-gradient(45deg,transparent 50%,#f6d98e 50%),linear-gradient(135deg,#f6d98e 50%,transparent 50%);
   background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
 #controls>#songSel{flex:0 1 auto;min-width:92px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden} /* short of room, only the song title gives way */
-#controls>#fsBtn{position:sticky;right:0;z-index:1;background:rgba(38,16,18,.94)} /* always in reach, even when the row has to scroll */
+#zoomBtn svg{width:1.45em;height:1.45em;display:block}#zoomBtn.on .plus{display:none}
+#controls>#zoomBtn{position:sticky;right:0;z-index:1;background:rgba(38,16,18,.94)} /* always in reach, even when the row has to scroll */
 select.btn option{background:#2a0e14;color:#f6e7c6}
 #credits{position:absolute;left:1.2%;bottom:calc(1.6% + var(--cb));z-index:30;font-size:max(8px,.8cqw);color:rgba(246,231,198,.75);opacity:0;transition:opacity .8s;max-width:27%;
   text-shadow:0 1px 2px #000;line-height:1.35}
@@ -102,7 +104,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
   #greeting{top:calc(5% + var(--ct))}
 }
 @container (max-width:575px){#controls{gap:3px}#controls .btn{font-size:12px;padding-left:.55em;padding-right:.55em}#controls>#songSel{min-width:76px;padding-right:1.5em}#controls .sw{margin-left:.35em}}
-#fsBtn{display:none}.canfs #fsBtn{display:flex}
+#fsBtn{display:none}@media (hover:hover) and (pointer:fine){.canfs #fsBtn{display:flex}} /* phones go full screen by themselves, so the button is for computers */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (orientation:portrait) and (max-width:900px){#rotate.ask{display:flex}}
 </style>
@@ -131,6 +133,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
     <button class="btn" id="hatsBtn">Hats: none</button>
     <button class="btn" id="santaBtn">Santa</button>
     <button class="btn" id="replayBtn">&#8635; Replay</button>
+    <button class="btn" id="zoomBtn" aria-label="Zoom in on the family" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7 21 21M7.6 10.5h5.8"/><path class="plus" d="M10.5 7.6v5.8"/></svg></button>
     <button class="btn" id="fsBtn" aria-label="Full screen">&#x26F6;</button>
   </div>
   <div id="credits"></div>
@@ -152,7 +155,7 @@ function save(){try{localStorage.setItem("bxmas2",JSON.stringify({music:musicOn,
 for(const n of ["lit","sofa","tree","pres","feet","fam"]){
   const b=SCENE.boxes[n], el=$(n);
   el.style.left=(b.x*100)+"%"; el.style.top=(b.y*100)+"%"; el.style.width=(b.w*100)+"%"; el.style.height=(b.h*100)+"%";
-  el.style.backgroundImage=`url(${n}.webp${n==="lit"||n==="sofa"||n==="feet"?"?v=6":n==="fam"?"?v=3":""})`;
+  el.style.backgroundImage=`url(${n}.webp${n==="lit"||n==="sofa"||n==="feet"?"?v=6":n==="fam"?"?v=4":""})`;
   el.style.transformOrigin=`50% ${(((SCENE.hinge[n]||1)-b.y)/b.h*100).toFixed(2)}%`;
 }
 
@@ -254,16 +257,16 @@ function layout(){const wr=$("wrap"),vw=innerWidth,vh=innerHeight,AR=16/9;
     wr.style.setProperty("--ct",ct+"px");wr.style.setProperty("--cb",cb+"px");}
   else{wr.classList.remove("fill");for(const k of["width","height","left","top"])wr.style[k]="";wr.style.setProperty("--ct","0px");wr.style.setProperty("--cb","0px");}}
 layout();
-window.addEventListener("resize",()=>{layout();resize();});window.addEventListener("orientationchange",()=>setTimeout(()=>{layout();resize();},300));
-document.addEventListener("fullscreenchange",()=>setTimeout(()=>{layout();resize();},100));
+window.addEventListener("resize",()=>{layout();resize();placeZoom();});window.addEventListener("orientationchange",()=>setTimeout(()=>{layout();resize();placeZoom();},300));
+document.addEventListener("fullscreenchange",()=>setTimeout(()=>{layout();resize();placeZoom();},100));
 resize();requestAnimationFrame(draw);
 
 
 // --- hats
 const HEADS=[[124,22,58,-5],[254,40,58,3],[365,33,54,-2],[488,54,60,4,46],[574,57,58,-3,47.5],[669,72,66,5,52.5]]; // head centre x, hat-brim y, head width (fam.webp px), tilt
 const FW=774,FH=604;
-for(const n of["hats/santa.webp","hats/elf.webp","fam_hat.webp?v=3"]){const im=new Image();im.src=n;} // preload
-let famT;function famImg(hat,ms){clearTimeout(famT);famT=setTimeout(()=>{$("fam").style.backgroundImage=`url(${hat?"fam_hat":"fam"}.webp?v=3)`},ms);} // with a hat on, the hair it would flatten is tucked away
+for(const n of["hats/santa.webp","hats/elf.webp","fam_hat.webp?v=4"]){const im=new Image();im.src=n;} // preload
+let famT;function famImg(hat,ms){clearTimeout(famT);famT=setTimeout(()=>{$("fam").style.backgroundImage=`url(${hat?"fam_hat":"fam"}.webp?v=4)`},ms);} // with a hat on, the hair it would flatten is tucked away
 const hatsEl=$("hats"); let hatMode=0; const HM=["none","santa","elf"];
 function renderHats(){const m=HM[hatMode];$("hatsBtn").textContent="Hats: "+({none:"none",santa:"Santa",elf:"elf"})[m];
   if(m==="none"){hatsEl.classList.remove("on");famImg(false,250);return;}
@@ -457,6 +460,23 @@ void main(){
     gl.uniform1f(ut,T%600);gl.uniform1f(uf,f);gl.drawArrays(gl.TRIANGLES,0,3);cv.style.opacity=1;glow.style.opacity=(.02+.40*f).toFixed(3);};
   (function loop(now){requestAnimationFrame(loop);if(!ready||!opened||window.fireHold||now-last<30)return;last=now;fireAt(now/1000);})(0);
 })();
+// --- zoom: the magnifying glass glides in on the family and back; the card does it once by itself after the greeting
+const ZOOM=2.1, ZX=963.5, ZY=372; // how close, the family's middle, and the picture height that lands at the top of the view (1920x1080 picture)
+let zoomed=false, zoomT=0, autoOn=false, autoOff=false;
+function placeZoom(){const el=inner;if(!zoomed){el.style.transform="";return;}
+  const w=$("wrap"),W=w.clientWidth,H=w.clientHeight,k=W/1920,cs=getComputedStyle(w),ct=parseFloat(cs.getPropertyValue("--ct"))||0,cb=parseFloat(cs.getPropertyValue("--cb"))||0;
+  const z=ZOOM,x=Math.min(0,Math.max(W-W*z,W/2-ZX*k*z)),y=Math.min(ct,Math.max(H-cb-H*z,ct-ZY*k*z));
+  el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z})`;}
+function setZoom(on){zoomed=on;inner.classList.toggle("zoom",on);const b=$("zoomBtn");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Zoom out":"Zoom in on the family");placeZoom();}
+function stopAuto(){clearTimeout(zoomT);autoOff=true;if(autoOn){autoOn=false;setZoom(false);}}
+function autoZoom(){if(autoOff||zoomed||!opened||matchMedia("(prefers-reduced-motion:reduce)").matches)return;clearTimeout(zoomT);
+  zoomT=setTimeout(()=>{if(autoOff||zoomed||!opened)return;autoOn=true;setZoom(true);zoomT=setTimeout(()=>{if(autoOn){autoOn=false;setZoom(false);}},6400);},1100);}
+$("controls").addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b)return;
+  if(b.id==="zoomBtn"){const to=!zoomed;clearTimeout(zoomT);autoOn=false;autoOff=true;setZoom(to);return;}
+  stopAuto();if(b.id==="santaBtn"&&zoomed)setZoom(false);},true);
+// a phone that has dropped out of full screen goes back on the next tap on the card
+function refull(e){if(!opened||(e.type==="pointerup"&&e.pointerType!=="touch")||e.target.closest&&e.target.closest("#controls,#rotate"))return;goFull();}
+document.addEventListener("pointerup",refull);document.addEventListener("touchend",refull,{passive:true});
 // --- the greeting writes itself, one line after the other, with a point of light at the pen
 const WLINES=[...document.querySelectorAll("#greeting .w")], WDUR=[3000,2800], WGAP=250, WANG=108*Math.PI/180;
 let writeId=0;
@@ -481,7 +501,7 @@ function writeGreeting(){const id=++writeId,nib=$("nib"),G=$("greeting");
     if(k<1){edge(el,x);
       const P=paths[line]||(paths[line]=inkPath(el)),q=Math.max(0,Math.min(P.length-1,(x-pad)/(W-2*pad)*(P.length-1))),i=Math.floor(q),y0=P[i]+((P[i+1]===undefined?P[i]:P[i+1])-P[i])*(q-i),y=y0*H/el.offsetHeight;
       nib.style.transform=`translate(${el.offsetLeft+x-(y-H/2)*.32}px,${el.offsetTop+y}px)`;nib.style.opacity=Math.min(1,k*12,(1-k)*12)*(.8+.2*Math.sin(now/45));
-    }else{clearMask(el);nib.style.opacity=0;line++;if(line>=WLINES.length)return;st=now+WGAP;}
+    }else{clearMask(el);nib.style.opacity=0;line++;if(line>=WLINES.length){autoZoom();return;}st=now+WGAP;}
     requestAnimationFrame(step);})(st);
 }
 function popAll(){timers.forEach(clearTimeout);timers=[];
@@ -525,10 +545,10 @@ function goFull(){try{if(!FSOK||document.fullscreenElement||document.webkitFulls
   if(p&&p.then)p.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{});return true;}catch(e){return false;}}
 $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
-$("replayBtn").onclick=()=>{timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
+$("replayBtn").onclick=()=>{clearTimeout(zoomT);autoOn=false;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
-  opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
+  opened=false;autoOff=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
   setTimeout(()=>{if(musicOn)fadeVol(0,600)},0);
 };
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
