@@ -72,7 +72,7 @@ body.opened #bgCover{opacity:0}
 #inner.dim::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.55);transition:opacity 2.6s ease;pointer-events:none}
 #inner.lit::after{opacity:0}
 /* controls */
-#controls{position:absolute;right:1.2%;bottom:calc(1.6% + var(--cb));display:flex;gap:6px;align-items:center;z-index:30;opacity:0;transition:opacity .8s ease;flex-wrap:nowrap;max-width:98%;overflow-x:auto;scrollbar-width:none;padding:2px}
+#controls{position:absolute;left:1.2%;right:1.2%;bottom:calc(1.6% + var(--cb));display:flex;gap:6px;align-items:center;z-index:30;opacity:0;transition:opacity .8s ease;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}
 #controls::-webkit-scrollbar{display:none}
 #controls>*{flex:none}
 #controls.show{opacity:1}
@@ -88,9 +88,9 @@ select.btn{appearance:none;-webkit-appearance:none;padding-right:1.6em;backgroun
   background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
 #controls>#songSel{flex:0 1 auto;min-width:92px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden} /* short of room, only the song title gives way */
 #zoomBtn svg{width:1.45em;height:1.45em;display:block}#zoomBtn.on .plus{display:none}
-#controls>#zoomBtn{position:sticky;right:0;z-index:1;background:rgba(38,16,18,.94)} /* always in reach, even when the row has to scroll */
+#controls>#zoomBtn{margin-left:auto;position:sticky;right:0;z-index:1;background:rgba(38,16,18,.94)} /* always in reach, even when the row has to scroll */
 select.btn option{background:#2a0e14;color:#f6e7c6}
-#credits{position:absolute;left:1.2%;bottom:calc(1.6% + var(--cb));z-index:30;font-size:max(8px,.8cqw);color:rgba(246,231,198,.75);opacity:0;transition:opacity .8s;max-width:27%;
+#credits{position:absolute;left:1.2%;top:calc(1.6% + var(--ct));z-index:30;font-size:max(8px,.8cqw);color:rgba(246,231,198,.75);opacity:0;transition:opacity .8s;max-width:27%;
   text-shadow:0 1px 2px #000;line-height:1.35}
 #credits.show{opacity:1}
 #rotate{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:rgba(10,4,6,.92);text-align:center;padding:24px;font-size:18px;color:#f6d98e}
@@ -98,18 +98,19 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #rotate button{margin-top:6px}
 @container (max-width:1100px){
-  #controls{right:1%;bottom:calc(2% + var(--cb));gap:5px}
+  #controls{left:1%;right:1%;bottom:calc(2% + var(--cb));gap:5px}
   .btn{font-size:13px;padding:0 .8em;min-height:34px}
   #credits{bottom:auto;top:calc(1.4% + var(--ct));left:1.2%;max-width:55%;font-size:9px}
   #greeting{top:calc(5% + var(--ct))}
 }
 /* fingers: the buttons look the same but answer to touches around them, up to the edge of the screen */
 @media (pointer:coarse){
-  #controls{right:0!important;bottom:var(--cb)!important;padding:20px 1cqw 1.15cqw 1cqw;max-width:100%}
+  #controls{left:0!important;right:0!important;bottom:var(--cb)!important;padding:20px 1cqw 1.15cqw 1cqw}
   #controls .btn:not(select){position:relative}
   #controls .btn:not(select)::after{content:"";position:absolute;inset:-20px -2.5px -1.15cqw}
   #controls>#zoomBtn{position:sticky;right:0;min-width:46px;justify-content:center}
   #controls>#zoomBtn::after{inset:-20px -1cqw -1.15cqw -4px}
+  @container (min-width:800px){#controls>#zoomBtn::after{left:-34px}}
 }
 @container (max-width:575px){#controls{gap:3px}#controls .btn{font-size:12px;padding-left:.55em;padding-right:.55em}#controls>#songSel{min-width:76px;padding-right:1.5em}#controls .sw{margin-left:.35em}}
 #fsBtn{display:none}@media (hover:hover) and (pointer:fine){.canfs #fsBtn{display:flex}} /* phones go full screen by themselves, so the button is for computers */
@@ -135,12 +136,12 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
     <div id="cover" role="button" aria-label="Open the card"><div id="cvArt"><canvas id="cvCv"></canvas></div><div id="tap"><span class="ring"></span>Tap anywhere to open</div></div>
   </div>
   <div id="controls">
+    <button class="btn" id="replayBtn">&#8635; Replay</button>
     <button class="btn on" id="musicBtn" aria-pressed="true"><span>&#9835; Music</span><span class="sw"></span></button>
     <select class="btn" id="songSel" aria-label="Choose a song"></select>
     <button class="btn" id="allBtn" aria-pressed="false" title="Play every song in turn instead of repeating one"><span>Play all</span><span class="sw"></span></button>
     <button class="btn" id="hatsBtn">Hats: none</button>
     <button class="btn" id="santaBtn">Santa</button>
-    <button class="btn" id="replayBtn">&#8635; Replay</button>
     <button class="btn" id="zoomBtn" disabled aria-label="Zoom in on the family" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7 21 21M7.6 10.5h5.8"/><path class="plus" d="M10.5 7.6v5.8"/></svg></button>
     <button class="btn" id="fsBtn" aria-label="Full screen">&#x26F6;</button>
   </div>
