@@ -85,6 +85,8 @@ body.opened #bgCover{opacity:0}
 .on .sw{background:#c79a3a}.on .sw::after{left:1.08em}
 select.btn{appearance:none;-webkit-appearance:none;padding-right:1.6em;background-image:linear-gradient(45deg,transparent 50%,#f6d98e 50%),linear-gradient(135deg,#f6d98e 50%,transparent 50%);
   background-position:calc(100% - 12px) 55%,calc(100% - 7px) 55%;background-size:5px 5px;background-repeat:no-repeat}
+#controls>#songSel{flex:0 1 auto;min-width:92px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden} /* short of room, only the song title gives way */
+#controls>#fsBtn{position:sticky;right:0;z-index:1;background:rgba(38,16,18,.94)} /* always in reach, even when the row has to scroll */
 select.btn option{background:#2a0e14;color:#f6e7c6}
 #credits{position:absolute;left:1.2%;bottom:calc(1.6% + var(--cb));z-index:30;font-size:max(8px,.8cqw);color:rgba(246,231,198,.75);opacity:0;transition:opacity .8s;max-width:27%;
   text-shadow:0 1px 2px #000;line-height:1.35}
@@ -99,6 +101,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
   #credits{bottom:auto;top:calc(1.4% + var(--ct));left:1.2%;max-width:55%;font-size:9px}
   #greeting{top:calc(5% + var(--ct))}
 }
+@container (max-width:575px){#controls{gap:3px}#controls .btn{font-size:12px;padding-left:.55em;padding-right:.55em}#controls>#songSel{min-width:76px;padding-right:1.5em}#controls .sw{margin-left:.35em}}
 #fsBtn{display:none}.canfs #fsBtn{display:flex}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (orientation:portrait) and (max-width:900px){#rotate.ask{display:flex}}
