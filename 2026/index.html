@@ -444,7 +444,7 @@ function openCard(){if(opened)return;opened=true;introOn=false;document.body.cla
 function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rotate")||e.target.closest("#controls")))return;
   if(e.type==="pointerup"&&e.pointerType==="mouse")return; if(introOn)return;
   const wentFull=(e.pointerType==="touch"||e.type==="touchend")&&goFull();
-  startIntro(wentFull?4300:1900);}
+  startIntro(wentFull?5200:3100);}
 // cover intro: the wreath lights up and the cat winks, then the card opens
 let introOn=false, coverT=-1, introTimer;
 function startIntro(ms){introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
