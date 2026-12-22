@@ -449,7 +449,7 @@ function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rot
 let introOn=false, coverT=-1, introTimer;
 function startIntro(ms){introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
-const winkImg=new Image();winkImg.src="wink.png?v=3";
+const winkImg=new Image();winkImg.src="wink.png?v=4";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
   const el=c.parentElement,w=Math.round(el.clientWidth*DPR),h=Math.round(el.clientHeight*DPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
   const x=c.getContext("2d"),k=w/1920,t=(now-coverT)/1000;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(k,0,0,k,0,0);
