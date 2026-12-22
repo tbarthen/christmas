@@ -36,8 +36,12 @@ body.opened #bgCover{opacity:0}
 #hats.on img{opacity:1;transform:translateY(0) rotate(var(--r)) scaleX(var(--f))}
 .btn:disabled{opacity:.5;cursor:default}
 #greeting{position:absolute;right:3.5%;top:calc(3.5% + var(--ct));width:34%;text-align:center;pointer-events:none;
-  transform:translateY(-8%) scale(.94);opacity:0;transition:transform 2.6s cubic-bezier(.25,1.1,.4,1),opacity 2.2s ease}
-#greeting.up{transform:none;opacity:1}
+  opacity:0;transition:opacity .5s ease}
+#greeting.up{opacity:1;transition-duration:.15s}
+/* each line is uncovered left to right along a slanted edge, as if written; the padding keeps the swashes and glow inside the mask */
+#greeting .w{display:inline-block;white-space:nowrap;padding:max(.5em,36px) max(.6em,36px);margin:calc(-1*max(.5em,36px)) calc(-1*max(.6em,36px))}
+#nib{position:absolute;left:0;top:0;width:3.4cqw;height:3.4cqw;margin:-1.7cqw 0 0 -1.7cqw;opacity:0;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,252,235,1) 0 7%,rgba(255,226,150,.75) 16%,rgba(255,205,110,.25) 38%,rgba(255,200,100,0) 70%)}
 #greeting .l1{font-family:"Great Vibes",cursive;font-size:5.2cqw;line-height:1;color:#f6d98e;
   text-shadow:0 2px 3px rgba(0,0,0,.85),0 0 18px rgba(0,0,0,.55),0 0 30px rgba(255,200,90,.25)}
 #greeting .l2{font-family:"Great Vibes",cursive;font-size:2.8cqw;color:#fbe9bd;margin-top:.15em;
@@ -106,7 +110,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
       <div id="tree" class="layer pop"><canvas></canvas></div>
       <div id="pres" class="layer pop"></div>
       <div id="fam" class="layer pop"><div id="hats"></div></div>
-      <div id="greeting"><div class="l1">Merry Christmas</div><div class="l2">and a Happy New Year</div></div>
+      <div id="greeting"><div class="l1"><span class="w">Merry Christmas</span></div><div class="l2"><span class="w">and a Happy New Year</span></div><i id="nib"></i></div>
     </div>
     <div id="cover" role="button" aria-label="Open the card"><div id="cvArt"><canvas id="cvCv"></canvas></div><div id="tap"><span class="ring"></span>Tap anywhere to open</div></div>
   </div>
@@ -401,10 +405,37 @@ $("santaBtn").onclick=()=>{if(santaT>=0)return;santaT=performance.now();$("santa
 // --- open / pop-up sequence
 const seq=[["tree",400],["pres",1700],["fam",2900]];
 let timers=[];
+// --- the greeting writes itself, one line after the other, with a point of light at the pen
+const WLINES=[...document.querySelectorAll("#greeting .w")], WDUR=[3000,2800], WGAP=250, WANG=108*Math.PI/180;
+let writeId=0;
+function edge(el,x){ // uncover el up to x (its own pixels, measured half way down)
+  const W=el.offsetWidth,H=el.offsetHeight,L=Math.abs(W*Math.sin(WANG))+Math.abs(H*Math.cos(WANG)),p=50+(x-W/2)*Math.sin(WANG)/L*100;
+  const g=`linear-gradient(108deg,#000 ${(p-2.5).toFixed(2)}%,transparent ${p.toFixed(2)}%)`;el.style.webkitMaskImage=g;el.style.maskImage=g;}
+function clearMask(el){el.style.webkitMaskImage=el.style.maskImage="none";}
+function inkPath(el){ // height of the lettering at each step across, so the light follows the letters
+  const N=90,out=[],cs=getComputedStyle(el),fs=parseFloat(cs.fontSize),c=document.createElement("canvas"),pad=parseFloat(cs.paddingLeft),pt=parseFloat(cs.paddingTop);
+  const w=c.width=Math.ceil(el.offsetWidth),h=c.height=Math.ceil(el.offsetHeight),x=c.getContext("2d",{willReadFrequently:true});
+  x.font=`${fs}px "Great Vibes"`;x.textBaseline="middle";x.fillText(el.textContent,pad,pt+(h-2*pt)/2);
+  const d=x.getImageData(0,0,w,h).data;let last=h/2;
+  for(let i=0;i<=N;i++){const cx=Math.min(w-1,Math.round(pad+(w-2*pad)*i/N));let a=0,n=0;for(let y=0;y<h;y++){const v=d[(y*w+cx)*4+3];a+=v*y;n+=v;}if(n>200)last=a/n;out.push(last);}
+  return out.map((_,i)=>{let a=0,n=0;for(let k=-1;k<=1;k++)if(out[i+k]!==undefined){a+=out[i+k];n++;}return a/n;});}
+function writeGreeting(){const id=++writeId,nib=$("nib"),G=$("greeting");
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){WLINES.forEach(clearMask);G.classList.add("up");return;}
+  WLINES.forEach(el=>edge(el,-el.offsetHeight));G.classList.add("up");
+  const paths=[];let line=0,st=performance.now();
+  (function step(now){if(id!==writeId)return;
+    const el=WLINES[line],k=Math.max(0,Math.min(1,(now-st)/WDUR[line]));
+    const pad=parseFloat(getComputedStyle(el).paddingLeft),W=el.offsetWidth,H=el.offsetHeight,x0=pad*.5,x=x0+(W-pad-x0+pad*.5)*k;
+    if(k<1){edge(el,x);
+      const P=paths[line]||(paths[line]=inkPath(el)),q=Math.max(0,Math.min(P.length-1,(x-pad)/(W-2*pad)*(P.length-1))),i=Math.floor(q),y0=P[i]+((P[i+1]===undefined?P[i]:P[i+1])-P[i])*(q-i),y=y0*H/el.offsetHeight;
+      nib.style.transform=`translate(${el.offsetLeft+x-(y-H/2)*.32}px,${el.offsetTop+y}px)`;nib.style.opacity=Math.min(1,k*12,(1-k)*12)*(.8+.2*Math.sin(now/45));
+    }else{clearMask(el);nib.style.opacity=0;line++;if(line>=WLINES.length)return;st=now+WGAP;}
+    requestAnimationFrame(step);})(st);
+}
 function popAll(){timers.forEach(clearTimeout);timers=[];
   inner.classList.add("lit");
   for(const[n,d]of seq)timers.push(setTimeout(()=>$(n).classList.add("up"),d));
-  timers.push(setTimeout(()=>$("greeting").classList.add("up"),4900));
+  timers.push(setTimeout(writeGreeting,4900));
   timers.push(setTimeout(()=>{lightsReady=true},5600));
   timers.push(setTimeout(()=>{$("controls").classList.add("show");$("credits").classList.add("show");},6400));
 }
@@ -443,7 +474,7 @@ function goFull(){try{if(!FSOK||document.fullscreenElement||document.webkitFulls
   if(p&&p.then)p.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{});return true;}catch(e){return false;}}
 $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
-$("replayBtn").onclick=()=>{timers.forEach(clearTimeout);fastLights=false;
+$("replayBtn").onclick=()=>{timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;fastLights=false;
   for(const n of["tree","pres","fam","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
   opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");lightsReady=false;santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
