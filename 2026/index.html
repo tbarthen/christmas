@@ -7,7 +7,7 @@
 <meta name="claude:search" content="An animated pop-up Christmas card. Tapping the wreath cover swings it open, and a family photo, a decorated tree and presents rise up in a cozy A-frame cabin with twinkling lights and a snowy window. Switches turn the music and lights on and off, with a song picker and replay. Like a store-bought pop-up greeting card.">
 <meta property="og:title" content="Merry Christmas from the Barthen Family">
 <meta property="og:description" content="Tap to open our Christmas card.">
-<meta property="og:image" content="cover.jpg">
+<meta property="og:image" content="cover.jpg?v=2">
 <link rel="preload" href="back.jpg" as="image">
 <link rel="preload" href="fam.webp" as="image">
 <style>
@@ -17,7 +17,7 @@ html,body{height:100%;touch-action:manipulation;background:#120a0c;color:#f3e6c8
 body{display:flex;align-items:center;justify-content:center;background:transparent}
 #bgRoom,#bgCover{position:fixed;inset:-40px;z-index:-1;pointer-events:none;background-position:center;background-size:cover;filter:blur(18px)}
 #bgRoom{background-image:url(back.jpg);filter:blur(22px) brightness(.6)}
-#bgCover{background-image:url(cover.jpg);transition:opacity 2.4s ease 1s}
+#bgCover{background-image:url(cover.jpg?v=2);transition:opacity 2.4s ease 1s}
 body.opened #bgCover{opacity:0}
 #wrap{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:inline-size;--ct:0px;--cb:0px}
 #wrap.fill{position:fixed;aspect-ratio:auto}
@@ -47,7 +47,7 @@ body.opened #bgCover{opacity:0}
 #greeting .l2{font-family:"Great Vibes",cursive;font-size:2.8cqw;color:#fbe9bd;margin-top:.15em;
   text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6)}
 /* cover */
-#cover{position:absolute;left:0;right:0;top:var(--ct);bottom:var(--cb);transform-origin:0% 50%;background:url(cover.jpg) center/auto 100% no-repeat,url(cover.jpg) center/100% 100%;cursor:pointer;z-index:20;
+#cover{position:absolute;left:0;right:0;top:var(--ct);bottom:var(--cb);transform-origin:0% 50%;background:url(cover.jpg?v=2) center/auto 100% no-repeat,url(cover.jpg?v=2) center/100% 100%;cursor:pointer;z-index:20;
   transition:transform 2.8s cubic-bezier(.45,.05,.3,1),opacity .9s ease 2.1s;backface-visibility:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
 #cover.open{transform:rotateY(-104deg);opacity:0;pointer-events:none}
 #cover{touch-action:none}
@@ -449,7 +449,7 @@ function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rot
 let introOn=false, coverT=-1, introTimer;
 function startIntro(ms){introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
-const winkImg=new Image();winkImg.src="wink.png";
+const winkImg=new Image();winkImg.src="wink.png?v=2";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
   const el=c.parentElement,w=Math.round(el.clientWidth*DPR),h=Math.round(el.clientHeight*DPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}
   const x=c.getContext("2d"),k=w/1920,t=(now-coverT)/1000;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.setTransform(k,0,0,k,0,0);
