@@ -103,6 +103,14 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
   #credits{bottom:auto;top:calc(1.4% + var(--ct));left:1.2%;max-width:55%;font-size:9px}
   #greeting{top:calc(5% + var(--ct))}
 }
+/* fingers: the buttons look the same but answer to touches around them, up to the edge of the screen */
+@media (pointer:coarse){
+  #controls{right:0!important;bottom:var(--cb)!important;padding:20px 1cqw 1.15cqw 1cqw;max-width:100%}
+  #controls .btn:not(select){position:relative}
+  #controls .btn:not(select)::after{content:"";position:absolute;inset:-20px -2.5px -1.15cqw}
+  #controls>#zoomBtn{position:sticky;right:0;min-width:46px;justify-content:center}
+  #controls>#zoomBtn::after{inset:-20px -1cqw -1.15cqw -4px}
+}
 @container (max-width:575px){#controls{gap:3px}#controls .btn{font-size:12px;padding-left:.55em;padding-right:.55em}#controls>#songSel{min-width:76px;padding-right:1.5em}#controls .sw{margin-left:.35em}}
 #fsBtn{display:none}@media (hover:hover) and (pointer:fine){.canfs #fsBtn{display:flex}} /* phones go full screen by themselves, so the button is for computers */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -133,7 +141,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
     <button class="btn" id="hatsBtn">Hats: none</button>
     <button class="btn" id="santaBtn">Santa</button>
     <button class="btn" id="replayBtn">&#8635; Replay</button>
-    <button class="btn" id="zoomBtn" aria-label="Zoom in on the family" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7 21 21M7.6 10.5h5.8"/><path class="plus" d="M10.5 7.6v5.8"/></svg></button>
+    <button class="btn" id="zoomBtn" disabled aria-label="Zoom in on the family" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.8"/><path d="M15.7 15.7 21 21M7.6 10.5h5.8"/><path class="plus" d="M10.5 7.6v5.8"/></svg></button>
     <button class="btn" id="fsBtn" aria-label="Full screen">&#x26F6;</button>
   </div>
   <div id="credits"></div>
@@ -468,10 +476,11 @@ function placeZoom(){const el=inner;if(!zoomed){el.style.transform="";return;}
   const z=ZOOM,x=Math.min(0,Math.max(W-W*z,W/2-ZX*k*z)),y=Math.min(ct,Math.max(H-cb-H*z,ct-ZY*k*z));
   el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z})`;}
 function setZoom(on){zoomed=on;inner.classList.toggle("zoom",on);const b=$("zoomBtn");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Zoom out":"Zoom in on the family");placeZoom();}
-function stopAuto(){clearTimeout(zoomT);autoOff=true;if(autoOn){autoOn=false;setZoom(false);}}
-function autoZoom(){if(autoOff||zoomed||!opened||matchMedia("(prefers-reduced-motion:reduce)").matches)return;clearTimeout(zoomT);
-  zoomT=setTimeout(()=>{if(autoOff||zoomed||!opened)return;autoOn=true;setZoom(true);zoomT=setTimeout(()=>{if(autoOn){autoOn=false;setZoom(false);}},6400);},1100);}
-$("controls").addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b)return;
+let greeted=false; // the magnifying glass wakes up with the card's own zoom (or when the greeting is done, if that zoom was called off)
+function stopAuto(){clearTimeout(zoomT);autoOff=true;if(greeted)$("zoomBtn").disabled=false;if(autoOn){autoOn=false;setZoom(false);}}
+function autoZoom(){if(!opened)return;greeted=true;if(autoOff||matchMedia("(prefers-reduced-motion:reduce)").matches){$("zoomBtn").disabled=false;return;}clearTimeout(zoomT);
+  zoomT=setTimeout(()=>{if(autoOff||zoomed||!opened)return;autoOn=true;$("zoomBtn").disabled=false;setZoom(true);zoomT=setTimeout(()=>{if(autoOn){autoOn=false;setZoom(false);}},6400);},1100);}
+$("controls").addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b||b.disabled)return;
   if(b.id==="zoomBtn"){const to=!zoomed;clearTimeout(zoomT);autoOn=false;autoOff=true;setZoom(to);return;}
   stopAuto();if(b.id==="santaBtn"&&zoomed)setZoom(false);},true);
 // a phone that has dropped out of full screen goes back on the next tap on the card
@@ -492,7 +501,7 @@ function inkPath(el){ // height of the lettering at each step across, so the lig
   for(let i=0;i<=N;i++){const cx=Math.min(w-1,Math.round(pad+(w-2*pad)*i/N));let a=0,n=0;for(let y=0;y<h;y++){const v=d[(y*w+cx)*4+3];a+=v*y;n+=v;}if(n>200)last=a/n;out.push(last);}
   return out.map((_,i)=>{let a=0,n=0;for(let k=-1;k<=1;k++)if(out[i+k]!==undefined){a+=out[i+k];n++;}return a/n;});}
 function writeGreeting(){const id=++writeId,nib=$("nib"),G=$("greeting");
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches){WLINES.forEach(clearMask);G.classList.add("up");return;}
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){WLINES.forEach(clearMask);G.classList.add("up");autoZoom();return;}
   WLINES.forEach(el=>edge(el,-el.offsetHeight));G.classList.add("up");
   const paths=[];let line=0,st=performance.now();
   (function step(now){if(id!==writeId)return;
@@ -545,7 +554,7 @@ function goFull(){try{if(!FSOK||document.fullscreenElement||document.webkitFulls
   if(p&&p.then)p.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{});return true;}catch(e){return false;}}
 $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
-$("replayBtn").onclick=()=>{clearTimeout(zoomT);autoOn=false;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
+$("replayBtn").onclick=()=>{clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
   opened=false;autoOff=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
