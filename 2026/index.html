@@ -180,7 +180,8 @@ function setCredits(){const c=SONGS[songIdx]?SONGS[songIdx].credit:"";$("credits
 let tryBase=0, badSongs=0;
 function songUrl(){return MUSIC[tryBase]+encodeURIComponent(SONGS[songIdx].file);}
 function loadSong(i){if(!SONGS[i])return;songIdx=i;tryBase=musicBase;audio.src=songUrl();audio.load();sel.value=i;setCredits();save();}
-const startAudio=()=>{const p=audio.play();if(p&&p.catch)p.catch(()=>{});};
+let rewind=false; // set by Replay: the song starts over with the card
+const startAudio=()=>{if(rewind){rewind=false;audio.volume=0;try{audio.currentTime=0;}catch(e){}}const p=audio.play();if(p&&p.catch)p.catch(()=>{});};
 audio.addEventListener("loadeddata",()=>{musicBase=tryBase;badSongs=0;});
 audio.addEventListener("error",()=>{if(!SONGS[songIdx])return;const go=musicOn&&(opened||introOn);
   if(tryBase<MUSIC.length-1){tryBase++;audio.src=songUrl();audio.load();if(go)startAudio();}
@@ -564,7 +565,7 @@ $("replayBtn").onclick=()=>{clearTimeout(zoomT);autoOn=false;greeted=false;$("zo
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
   opened=false;autoOff=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
-  setTimeout(()=>{if(musicOn)fadeVol(0,600)},0);
+  rewind=true;setTimeout(()=>{if(musicOn&&!opened&&!introOn)fadeVol(0,600)},0);
 };
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
 ["pointerdown","pointermove","keydown"].forEach(e=>window.addEventListener(e,wake,{passive:true}));wake();
