@@ -566,14 +566,14 @@ $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreen
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
 $("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))return;
   clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.remove("opened");
-  if(musicOn)fadeVol(0,2700);
+  if(musicOn){if(canFade)fadeVol(0,4200);else swapT=setTimeout(()=>audio.pause(),3000);}   // the song trails off about a second after the cover has shut (iPhones cannot fade: there it stops as the cover shuts)
   cover.classList.add("closing");cover.classList.remove("open");
   setTimeout(resetCard,matchMedia("(prefers-reduced-motion:reduce)").matches?0:3020);};
 function resetCard(){cover.classList.remove("closing");clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
   opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
-  rewind=true;setTimeout(()=>{if(musicOn&&!opened&&!introOn)fadeVol(0,300)},0);
+  rewind=true;
 }
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
 ["pointerdown","pointermove","keydown"].forEach(e=>window.addEventListener(e,wake,{passive:true}));wake();
