@@ -61,7 +61,7 @@ body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 #cover{position:absolute;left:0;right:0;top:var(--ct);bottom:var(--cb);transform-origin:0% 50%;background:url(cover.jpg?v=3) center/auto 100% no-repeat,url(cover.jpg?v=3) center/100% 100%;cursor:pointer;z-index:20;
   backface-visibility:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
 #cover.open{transform:rotateY(-104deg);opacity:0;pointer-events:none;transition:transform 2.8s cubic-bezier(.45,.05,.3,1),opacity .9s ease 2.1s}
-#cover.closing{transition:transform 2s cubic-bezier(.45,.05,.4,1);pointer-events:none} /* Replay: the cover swings shut over the full room, which is then cleared behind it */
+#cover.closing{transition:transform 3s cubic-bezier(.45,.05,.4,1);pointer-events:none} /* Replay: the cover swings shut over the full room, which is then cleared behind it */
 #cover{touch-action:none}
 #cvArt{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;transform:translateX(-50%);pointer-events:none}
 #cvArt canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -566,9 +566,9 @@ $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreen
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
 $("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))return;
   clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.remove("opened");
-  if(musicOn)fadeVol(0,1800);
+  if(musicOn)fadeVol(0,2700);
   cover.classList.add("closing");cover.classList.remove("open");
-  setTimeout(resetCard,matchMedia("(prefers-reduced-motion:reduce)").matches?0:2020);};
+  setTimeout(resetCard,matchMedia("(prefers-reduced-motion:reduce)").matches?0:3020);};
 function resetCard(){cover.classList.remove("closing");clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
