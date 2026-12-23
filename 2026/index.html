@@ -22,7 +22,7 @@ html,body{height:100%;touch-action:manipulation;background:#120a0c;color:#f3e6c8
 body{display:flex;align-items:center;justify-content:center;background:transparent}
 #bgRoom,#bgCover{position:fixed;inset:-40px;z-index:-1;pointer-events:none;background-position:center;background-size:cover;filter:blur(18px)}
 #bgRoom{background-image:url(back.jpg?v=7);filter:blur(22px) brightness(.6)}
-#bgCover{background-image:url(cover.jpg?v=3)}
+#bgCover{background-image:url(cover.jpg?v=3);transition:opacity 1.2s ease .3s}
 body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 #wrap{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:inline-size;--ct:0px;--cb:0px}
 #wrap.fill{position:fixed;aspect-ratio:auto}
@@ -60,7 +60,8 @@ body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 /* cover */
 #cover{position:absolute;left:0;right:0;top:var(--ct);bottom:var(--cb);transform-origin:0% 50%;background:url(cover.jpg?v=3) center/auto 100% no-repeat,url(cover.jpg?v=3) center/100% 100%;cursor:pointer;z-index:20;
   backface-visibility:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
-#cover.open{transform:rotateY(-104deg);opacity:0;pointer-events:none;transition:transform 2.8s cubic-bezier(.45,.05,.3,1),opacity .9s ease 2.1s} /* only opening is animated: Replay shuts the cover at once, so the room is never seen emptying */
+#cover.open{transform:rotateY(-104deg);opacity:0;pointer-events:none;transition:transform 2.8s cubic-bezier(.45,.05,.3,1),opacity .9s ease 2.1s}
+#cover.closing{transition:transform 2s cubic-bezier(.45,.05,.4,1);pointer-events:none} /* Replay: the cover swings shut over the full room, which is then cleared behind it */
 #cover{touch-action:none}
 #cvArt{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;transform:translateX(-50%);pointer-events:none}
 #cvArt canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -563,12 +564,17 @@ function goFull(){try{if(!FSOK||document.fullscreenElement||document.webkitFulls
   if(p&&p.then)p.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{});return true;}catch(e){return false;}}
 $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
-$("replayBtn").onclick=()=>{clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
+$("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))return;
+  clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.remove("opened");
+  if(musicOn)fadeVol(0,1800);
+  cover.classList.add("closing");cover.classList.remove("open");
+  setTimeout(resetCard,matchMedia("(prefers-reduced-motion:reduce)").matches?0:2020);};
+function resetCard(){cover.classList.remove("closing");clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
   opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
-  rewind=true;setTimeout(()=>{if(musicOn&&!opened&&!introOn)fadeVol(0,600)},0);
-};
+  rewind=true;setTimeout(()=>{if(musicOn&&!opened&&!introOn)fadeVol(0,300)},0);
+}
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
 ["pointerdown","pointermove","keydown"].forEach(e=>window.addEventListener(e,wake,{passive:true}));wake();
 $("rotOk").onclick=()=>$("rotate").classList.remove("ask");
