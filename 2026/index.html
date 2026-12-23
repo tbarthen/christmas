@@ -20,9 +20,10 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%;touch-action:manipulation;background:#120a0c;color:#f3e6c8;font-family:Georgia,"Times New Roman",serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 body{display:flex;align-items:center;justify-content:center;background:transparent}
-#bgRoom,#bgCover{position:fixed;inset:-40px;z-index:-1;pointer-events:none;background-position:center;background-size:cover;filter:blur(18px)}
-#bgRoom{background-image:url(back.jpg?v=7);filter:blur(22px) brightness(.6)}
-#bgCover{background-image:url(cover.jpg?v=3);transition:opacity 1.2s ease .3s}
+#bgRoom,#bgCover{position:fixed;inset:-40px;z-index:-1;pointer-events:none;background-position:center;background-size:cover}
+#bgRoom{background:linear-gradient(#392215,#36251b,#342922,#45362e,#46342a)}
+#bgCover{background:#5f0d1b;transition:opacity 1.2s ease .3s}
+body:not(.opened):not(.near) #inner{visibility:hidden} /* the room is not drawn while the card is shut */
 body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 #wrap{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:inline-size;--ct:0px;--cb:0px}
 #wrap.fill{position:fixed;aspect-ratio:auto}
@@ -31,15 +32,16 @@ body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 .layer{position:absolute;background-size:100% 100%}
 #back{inset:0;background-image:url(back.jpg?v=7)}
 #fireCv{position:absolute;left:83.3333%;top:59.2593%;width:10.4167%;height:18.5185%;opacity:0;pointer-events:none}
-#fireGlow{position:absolute;left:66%;top:44%;width:34%;height:56%;opacity:0;pointer-events:none;mix-blend-mode:screen;background:radial-gradient(ellipse 50% 50% at 62% 52%,rgba(255,150,50,.55),rgba(255,120,30,.22) 45%,rgba(255,110,20,0) 100%)}
-#backLights{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+#fireGlow{position:absolute;left:66%;top:44%;width:34%;height:56%;opacity:0;pointer-events:none;;background:radial-gradient(ellipse 50% 50% at 62% 52%,rgba(255,150,50,.55),rgba(255,120,30,.22) 45%,rgba(255,110,20,0) 100%)}
+#backLights{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #feet{opacity:0;pointer-events:none}#feet.up{opacity:1;transition:opacity 1.2s ease .5s}
 #lit{opacity:0;pointer-events:none}#lit.up{opacity:1;transition:opacity 1.3s ease}
 .pop{transform:rotateX(88deg);opacity:0}
 .pop.up{transform:rotateX(0deg);opacity:1;transition:transform 2.4s cubic-bezier(.25,1.12,.4,1),opacity .6s ease}
-.pop canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.pop canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;}
 #sky{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:url(skymask.png);mask-image:url(skymask.png);-webkit-mask-size:100% 100%;mask-size:100% 100%}
-#sky canvas{position:absolute;inset:0;width:100%;height:100%;filter:blur(.4px)}
+#sky canvas{position:absolute;inset:0;width:100%;height:100%}
+body:not(.flying) #sky{display:none} /* only there while Santa flies */
 #hats{position:absolute;inset:0;pointer-events:none}
 #hats img{position:absolute;height:auto;opacity:0;transform:translateY(-60%) rotate(var(--r)) scaleX(var(--f));transition:transform .9s cubic-bezier(.3,1.5,.5,1),opacity .4s ease}
 #hats.on img{opacity:1;transform:translateY(0) rotate(var(--r)) scaleX(var(--f))}
@@ -66,8 +68,8 @@ body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 #cvArt{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;transform:translateX(-50%);pointer-events:none}
 #cvArt canvas{position:absolute;inset:0;width:100%;height:100%}
 #tap.gone{opacity:0;animation:none;transition:opacity .4s}
-#cover::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(246,217,142,.0);animation:edge 2.2s ease-in-out infinite;pointer-events:none}
-@keyframes edge{0%,100%{box-shadow:inset 0 0 0 2px rgba(246,217,142,.15),inset 0 0 30px rgba(246,217,142,.05)}50%{box-shadow:inset 0 0 0 3px rgba(246,217,142,.75),inset 0 0 60px rgba(246,217,142,.25)}}
+#cover::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(246,217,142,.75),inset 0 0 60px rgba(246,217,142,.25);opacity:.2;animation:edge 2.2s ease-in-out infinite;pointer-events:none}
+@keyframes edge{0%,100%{opacity:.2}50%{opacity:1}}
 #tap{position:absolute;right:2%;bottom:3%;transform-origin:100% 100%;padding:.5em 1.3em .5em 1em;border-radius:999px;display:flex;align-items:center;gap:.6em;pointer-events:none;
   background:rgba(40,8,14,.72);border:2px solid rgba(246,217,142,.8);color:#f6d98e;font-size:max(13px,1.8cqw);letter-spacing:.03em;
   box-shadow:0 4px 18px rgba(0,0,0,.5);animation:pulse 2.2s ease-in-out infinite;white-space:nowrap}
@@ -85,8 +87,8 @@ body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 #controls.show{opacity:1}
 #controls:not(.show),#credits:not(.show){pointer-events:none}
 
-.btn{font:inherit;font-size:max(12px,1.25cqw);color:#f6e7c6;background:rgba(20,8,10,.62);border:1px solid rgba(246,217,142,.45);border-radius:999px;
-  padding:.38em .85em;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:flex;align-items:center;gap:.45em;white-space:nowrap}
+.btn{font:inherit;font-size:max(12px,1.25cqw);color:#f6e7c6;background:rgba(26,12,13,.78);border:1px solid rgba(246,217,142,.45);border-radius:999px;
+  padding:.38em .85em;cursor:pointer;display:flex;align-items:center;gap:.45em;white-space:nowrap}
 .btn:hover{background:rgba(60,14,22,.75)}
 .sw{width:2.1em;height:1.15em;border-radius:1em;background:#5b4a44;position:relative;transition:background .25s}
 .sw::after{content:"";position:absolute;top:.12em;left:.12em;width:.9em;height:.9em;border-radius:50%;background:#fff;transition:left .25s}
@@ -202,15 +204,20 @@ fetch("songs.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
 }).catch(()=>{});
 const canFade=(()=>{const a=new Audio();a.volume=0.5;return a.volume===0.5;})();   // iPhones ignore volume set by a page
 function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
-// iPhones: the page cannot set the volume, so from the first fade on the song runs through a small mixer that can.
-// Until then (and on phones where the mixer is not available) the song simply plays as usual.
-let mixGain=null;
-function mixer(make){if(canFade||mixGain||!make||!navigator.audioSession)return mixGain;const a=ac();if(!a||a.state!=="running")return null;
-  try{navigator.audioSession.type="playback";const s=a.createMediaElementSource(audio),g=a.createGain();s.connect(g);g.connect(a.destination);mixGain=g;}catch(e){}return mixGain;}
-function setLevel(v){if(mixGain)mixGain.gain.value=Math.min(1,v/0.7);else audio.volume=v;}
+// iPhones and iPads: the page cannot set the volume, so from the first fade on the song runs through a small mixer that can.
+let mixGain=null, fadeId=0;
+function mixer(){if(canFade||mixGain)return mixGain;const a=ac();if(!a||a.state!=="running")return null;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback";const s=a.createMediaElementSource(audio),g=a.createGain();s.connect(g);g.connect(a.destination);mixGain=g;}catch(e){}return mixGain;}
+function setLevel(v){if(mixGain){const g=mixGain.gain;g.cancelScheduledValues(0);g.setValueAtTime(Math.min(1,v/0.7),AC.currentTime);}else audio.volume=v;}
 function level(){return mixGain?mixGain.gain.value*0.7:audio.volume;}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mixGain)ac();});
-let fadeT,swapT;function fadeVol(to,ms){clearInterval(fadeT);if(!canFade&&!mixer(to===0)){if(to===0)audio.pause();return;}
+let fadeT,swapT;function fadeVol(to,ms){clearInterval(fadeT);const id=++fadeId;
+  if(!canFade&&!mixGain){if(to!==0)return;
+    if(!mixer()){const a=AC,end=performance.now()+ms;let done=false; // the mixer is asleep: wake it, then fade
+      const go=()=>{if(done||id!==fadeId)return;done=true;if(mixer())fadeVol(0,Math.max(900,end-performance.now()));else audio.pause();};
+      if(a&&a.resume)a.resume().then(go,()=>{});setTimeout(go,900);return;}}
+  if(mixGain){const g=mixGain.gain,now=AC.currentTime,v=g.value;g.cancelScheduledValues(0);g.setValueAtTime(v,now);g.linearRampToValueAtTime(Math.min(1,to/0.7),now+ms/1000);
+    if(to===0)fadeT=setTimeout(()=>{if(id===fadeId)audio.pause();},ms+60);return;}
   const from=level(),st=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st)/ms);setLevel(from+(to-from)*k);if(k>=1){clearInterval(fadeT);if(to===0)audio.pause();}},40);}
 const FADE=1600;
 sel.addEventListener("change",()=>{const i=+sel.value;clearTimeout(swapT);
@@ -224,7 +231,7 @@ $("musicBtn").onclick=()=>{musicOn=!musicOn;save();paintBtns();if(musicOn&&opene
 $("allBtn").onclick=()=>{playAll=!playAll;save();paintBtns();};
 
 // --- twinkle engine
-const DPR=Math.min(2,window.devicePixelRatio||1);
+const DPR=Math.min(2,window.devicePixelRatio||1), LDPR=1; // the soft lights look the same at normal sharpness
 function sprite(r,g,b){const c=document.createElement("canvas");c.width=c.height=64;const x=c.getContext("2d");
   const gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,`rgba(255,255,240,1)`);gr.addColorStop(.12,`rgba(${r},${g},${b},.95)`);
   gr.addColorStop(.35,`rgba(${r},${g},${b},.35)`);gr.addColorStop(1,`rgba(${r},${g},${b},0)`);x.fillStyle=gr;x.fillRect(0,0,64,64);return c;}
@@ -248,10 +255,15 @@ const sets=[
   {cv:$("tree").querySelector("canvas"),items:mkLights(SCENE.tree,treeBox,{seed:5,spMin:.5,spMax:1.6,mix:.3}),spr:SPR_WHITE,size:.05,amp:1,
    star:{x:(SCENE.star[0]-treeBox.x)/treeBox.w,y:(SCENE.star[1]-treeBox.y)/treeBox.h}}
 ];
-function resize(){{const r=$("sky"),c=$("skyCv");const w=Math.round(r.clientWidth*DPR),h=Math.round(r.clientHeight*DPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}for(const s of sets){const el=s.cv.parentElement;const w=Math.max(1,Math.round(el.clientWidth*DPR)),h=Math.max(1,Math.round(el.clientHeight*DPR));if(s.cv.width!==w||s.cv.height!==h){s.cv.width=w;s.cv.height=h;}}}
-let lightLevel=0;
-function draw(t){
-  t/=1000; lightLevel+=((opened?1:0)-lightLevel)*0.12;
+function resize(){{const r=$("sky"),c=$("skyCv");const w=Math.round(r.clientWidth*LDPR),h=Math.round(r.clientHeight*LDPR);if(c.width!==w||c.height!==h){c.width=w;c.height=h;}}for(const s of sets){const el=s.cv.parentElement;const w=Math.max(1,Math.round(el.clientWidth*LDPR)),h=Math.max(1,Math.round(el.clientHeight*LDPR));if(s.cv.width!==w||s.cv.height!==h){s.cv.width=w;s.cv.height=h;}}}
+let lightLevel=0, slow=false, lastT=0, lastL=0, late=0, seen=0;
+function draw(t){ // about 24 pictures a second, fewer on a device that is struggling
+  const now=performance.now(), gap=t-lastT;lastT=t;
+  if(opened&&gap>0&&gap<1500){late+=gap>55?1:0;if(++seen>=60){slow=late>24;late=seen=0;}}
+  if(!opened){lightLevel=0;drawCover(now);requestAnimationFrame(draw);return;}
+  if(t-lastL<(slow?100:38)){if(santaT>=0)drawSky(now);if(coverT>=0)drawCover(now);requestAnimationFrame(draw);return;}
+  lastL=t;
+  t/=1000; lightLevel+=((opened?1:0)-lightLevel)*0.25;
   const cw=$("wrap").clientWidth, mob=Math.max(0,Math.min(1,(1200-cw)/700)); // 0 on big screens, 1 on phones
 
   const cleared=new Set();
@@ -272,7 +284,7 @@ function draw(t){
       x.globalAlpha=.8*lightLevel;const r2=W*.035;x.drawImage(SPR_WARM,s.star.x*W-r2,s.star.y*H-r2,r2*2,r2*2);}
     x.globalAlpha=1;x.globalCompositeOperation="source-over";
   }
-  drawSky(performance.now());drawCover(performance.now());
+  if(santaT>=0)drawSky(now);drawCover(now);
   requestAnimationFrame(draw);
 }
 // phones in landscape are wider than 16:9: fill the whole height and trim the ceiling (and a sliver of floor) instead of showing black bars
@@ -404,7 +416,7 @@ const trail=[];
 function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.height;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);
   if(santaT<0)return;
   x.setTransform(-1,0,0,1,W,0); // mirrored: flies left to right
-  const t=(now-santaT)/14000; if(t>1.15){santaT=-1;$("santaBtn").disabled=false;trail.length=0;x.setTransform(1,0,0,1,0,0);return;}
+  const t=(now-santaT)/14000; if(t>1.15){santaT=-1;document.body.classList.remove("flying");$("santaBtn").disabled=false;trail.length=0;x.setTransform(1,0,0,1,0,0);return;}
   santaPan(-1+2*(1-(1.14-Math.min(t,1)*1.28)));
   const u=Math.min(t,1), X=(1.14-u*1.28)*W, Y=(0.335-u*0.09+0.012*Math.sin(u*12))*H, k=W/1920*1.55;   // big enough to see who is driving
   // silhouette with a faint moonlit glow so it reads against the night sky
@@ -435,7 +447,7 @@ function drawSky(now){const c=skyCv,x=c.getContext("2d");const W=c.width,H=c.hei
   {const nx=nose.x, ny=nose.y, r=11*k;x.globalAlpha=1;   // Rudolph's nose still glows
    const n=x.createRadialGradient(nx,ny,0,nx,ny,r);n.addColorStop(0,"rgba(255,110,84,1)");n.addColorStop(.3,"rgba(255,44,34,.55)");n.addColorStop(1,"rgba(255,0,0,0)");x.fillStyle=n;x.fillRect(nx-r,ny-r,2*r,2*r);}
   x.globalCompositeOperation="source-over";x.globalAlpha=1;x.setTransform(1,0,0,1,0,0);}
-$("santaBtn").onclick=()=>{if(santaT>=0)return;santaT=performance.now();$("santaBtn").disabled=true;santaSound();};
+$("santaBtn").onclick=()=>{if(santaT>=0)return;santaT=performance.now();document.body.classList.add("flying");resize();$("santaBtn").disabled=true;santaSound();};
 
 // --- open / pop-up sequence
 const seq=[["sofa",100],["tree",950],["lit",1900],["pres",2100],["fam",3200],["feet",3200]]; // "lit": the lamp comes on once the sofa stands
@@ -483,7 +495,7 @@ void main(){
   let last=0;window.fireAt=T=>{const f=n1(T*2.3)*.55+n1(T*6.1+40)*.3+n1(T*13+90)*.15; // slow breathing plus quick flutter
     const w=Math.max(64,Math.min(480,Math.round(cv.clientWidth*DPR)));if(cv.width!==w){cv.width=w;cv.height=w;gl.viewport(0,0,w,w);}
     gl.uniform1f(ut,T%600);gl.uniform1f(uf,f);gl.drawArrays(gl.TRIANGLES,0,3);cv.style.opacity=1;glow.style.opacity=(.02+.40*f).toFixed(3);};
-  (function loop(now){requestAnimationFrame(loop);if(!ready||!opened||window.fireHold||now-last<30)return;last=now;fireAt(now/1000);})(0);
+  (function loop(now){requestAnimationFrame(loop);if(!ready||!opened||window.fireHold||now-last<(slow?110:48))return;last=now;fireAt(now/1000);})(0);
 })();
 // --- zoom: the magnifying glass glides in on the family and back; the card does it once by itself after the greeting
 const ZOOM=2.1, ZX=963.5, ZY=372; // how close, the family's middle, and the picture height that lands at the top of the view (1920x1080 picture)
@@ -545,7 +557,7 @@ function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rot
   startIntro(wentFull?5200:3100);}
 // cover intro: the wreath lights up and the cat winks, then the card opens
 let introOn=false, coverT=-1, introTimer;
-function startIntro(ms){if(!canFade)ac(); introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
+function startIntro(ms){if(!canFade)ac(); introOn=true;coverT=performance.now();$("tap").classList.add("gone");setTimeout(()=>{if(introOn)document.body.classList.add("near");},900);playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
 const winkImg=new Image();winkImg.src="wink.png?v=4";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
@@ -573,14 +585,14 @@ function goFull(){try{if(!FSOK||document.fullscreenElement||document.webkitFulls
 $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
 $("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))return;
-  clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.remove("opened");
-  if(musicOn){if(canFade||mixer(true))fadeVol(0,4200);else swapT=setTimeout(()=>audio.pause(),3000);}   // the song trails off about a second after the cover has shut (where a phone cannot fade, it stops as the cover shuts)
+  clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.add("near");document.body.classList.remove("opened");
+  if(musicOn)fadeVol(0,4200); // the song trails off about a second after the cover has shut
   cover.classList.add("closing");cover.classList.remove("open");
   setTimeout(resetCard,matchMedia("(prefers-reduced-motion:reduce)").matches?0:3020);};
 function resetCard(){cover.classList.remove("closing");clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
-  opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
+  opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened","near");santaT=-1;document.body.classList.remove("flying");$("santaBtn").disabled=false;cover.classList.remove("open");
   rewind=true;
 }
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
