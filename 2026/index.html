@@ -22,8 +22,8 @@ html,body{height:100%;touch-action:manipulation;background:#120a0c;color:#f3e6c8
 body{display:flex;align-items:center;justify-content:center;background:transparent}
 #bgRoom,#bgCover{position:fixed;inset:-40px;z-index:-1;pointer-events:none;background-position:center;background-size:cover;filter:blur(18px)}
 #bgRoom{background-image:url(back.jpg?v=7);filter:blur(22px) brightness(.6)}
-#bgCover{background-image:url(cover.jpg?v=3);transition:opacity 2.4s ease 1s}
-body.opened #bgCover{opacity:0}
+#bgCover{background-image:url(cover.jpg?v=3)}
+body.opened #bgCover{opacity:0;transition:opacity 2.4s ease 1s}
 #wrap{position:relative;width:min(100vw,calc(100dvh*16/9));aspect-ratio:16/9;container-type:inline-size;--ct:0px;--cb:0px}
 #wrap.fill{position:fixed;aspect-ratio:auto}
 #wrap.fill #stage{border-radius:0;box-shadow:none}
@@ -59,8 +59,8 @@ body.opened #bgCover{opacity:0}
   text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.6)}
 /* cover */
 #cover{position:absolute;left:0;right:0;top:var(--ct);bottom:var(--cb);transform-origin:0% 50%;background:url(cover.jpg?v=3) center/auto 100% no-repeat,url(cover.jpg?v=3) center/100% 100%;cursor:pointer;z-index:20;
-  transition:transform 2.8s cubic-bezier(.45,.05,.3,1),opacity .9s ease 2.1s;backface-visibility:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
-#cover.open{transform:rotateY(-104deg);opacity:0;pointer-events:none}
+  backface-visibility:hidden;box-shadow:inset 0 0 40px rgba(0,0,0,.35)}
+#cover.open{transform:rotateY(-104deg);opacity:0;pointer-events:none;transition:transform 2.8s cubic-bezier(.45,.05,.3,1),opacity .9s ease 2.1s} /* only opening is animated: Replay shuts the cover at once, so the room is never seen emptying */
 #cover{touch-action:none}
 #cvArt{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;transform:translateX(-50%);pointer-events:none}
 #cvArt canvas{position:absolute;inset:0;width:100%;height:100%}
