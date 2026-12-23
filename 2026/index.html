@@ -478,19 +478,20 @@ void main(){
 })();
 // --- zoom: the magnifying glass glides in on the family and back; the card does it once by itself after the greeting
 const ZOOM=2.1, ZX=963.5, ZY=372; // how close, the family's middle, and the picture height that lands at the top of the view (1920x1080 picture)
-let zoomed=false, zoomT=0, autoOn=false, autoOff=false;
+let zoomed=false, zoomT=0, autoOn=false;
 function placeZoom(){const el=inner;if(!zoomed){el.style.transform="";return;}
   const w=$("wrap"),W=w.clientWidth,H=w.clientHeight,k=W/1920,cs=getComputedStyle(w),ct=parseFloat(cs.getPropertyValue("--ct"))||0,cb=parseFloat(cs.getPropertyValue("--cb"))||0;
   const z=ZOOM,x=Math.min(0,Math.max(W-W*z,W/2-ZX*k*z)),y=Math.min(ct,Math.max(H-cb-H*z,ct-ZY*k*z));
   el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${z})`;}
 function setZoom(on){zoomed=on;inner.classList.toggle("zoom",on);const b=$("zoomBtn");b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.setAttribute("aria-label",on?"Zoom out":"Zoom in on the family");placeZoom();}
-let greeted=false; // the magnifying glass wakes up with the card's own zoom (or when the greeting is done, if that zoom was called off)
-function stopAuto(){clearTimeout(zoomT);autoOff=true;if(greeted)$("zoomBtn").disabled=false;if(autoOn){autoOn=false;setZoom(false);}}
-function autoZoom(){if(!opened)return;greeted=true;if(autoOff||matchMedia("(prefers-reduced-motion:reduce)").matches){$("zoomBtn").disabled=false;return;}clearTimeout(zoomT);
-  zoomT=setTimeout(()=>{if(autoOff||zoomed||!opened)return;autoOn=true;$("zoomBtn").disabled=false;setZoom(true);zoomT=setTimeout(()=>{if(autoOn){autoOn=false;setZoom(false);}},6400);},1100);}
+let greeted=false; // the magnifying glass wakes up with the card's own zoom
+function autoZoom(){if(!opened)return;greeted=true;if(matchMedia("(prefers-reduced-motion:reduce)").matches){$("zoomBtn").disabled=false;return;}clearTimeout(zoomT);
+  zoomT=setTimeout(function go(){if(!opened||zoomed)return;if(santaT>=0){zoomT=setTimeout(go,600);return;} // let Santa finish his flight first
+    autoOn=true;$("zoomBtn").disabled=false;setZoom(true);zoomT=setTimeout(()=>{if(autoOn){autoOn=false;setZoom(false);}},6400);},1100);}
+// the other buttons leave the card's own zoom alone; only the magnifying glass and Santa (whose sky is out of view) end it early
 $("controls").addEventListener("click",e=>{const b=e.target.closest(".btn");if(!b||b.disabled)return;
-  if(b.id==="zoomBtn"){const to=!zoomed;clearTimeout(zoomT);autoOn=false;autoOff=true;setZoom(to);return;}
-  stopAuto();if(b.id==="santaBtn"&&zoomed)setZoom(false);},true);
+  if(b.id==="zoomBtn"){const to=!zoomed;clearTimeout(zoomT);autoOn=false;setZoom(to);}
+  else if(b.id==="santaBtn"&&zoomed){clearTimeout(zoomT);autoOn=false;setZoom(false);}},true);
 // a phone that has dropped out of full screen goes back on the next tap on the card
 function refull(e){if(!opened||(e.type==="pointerup"&&e.pointerType!=="touch")||e.target.closest&&e.target.closest("#controls,#rotate"))return;goFull();}
 document.addEventListener("pointerup",refull);document.addEventListener("touchend",refull,{passive:true});
@@ -565,7 +566,7 @@ cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();
 $("replayBtn").onclick=()=>{clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
-  opened=false;autoOff=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
+  opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened");santaT=-1;$("santaBtn").disabled=false;cover.classList.remove("open");
   rewind=true;setTimeout(()=>{if(musicOn&&!opened&&!introOn)fadeVol(0,600)},0);
 };
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
