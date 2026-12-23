@@ -14,7 +14,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="back.jpg?v=7" as="image">
-<link rel="preload" href="fam.webp?v=4" as="image">
+<link rel="preload" href="fam_hat.webp?v=4" as="image">
 <style>
 @font-face{font-family:"Great Vibes";src:url("fonts/GreatVibes.woff2") format("woff2");font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -46,6 +46,7 @@ body.opened #bgCover{opacity:0}
 .btn:disabled{opacity:.5;cursor:default}
 #greeting{position:absolute;right:3.5%;top:calc(3.5% + var(--ct));width:34%;text-align:center;pointer-events:none;
   opacity:0;transition:opacity .5s ease}
+#hair{position:absolute;inset:0;background:url(hair.webp) 0 0/100% 100%;transition:opacity .12s linear} /* the family picture itself never changes; this is the hair that hats tuck away */
 #greeting.up{opacity:1;transition-duration:.15s}
 #inner.zoom #greeting{opacity:0;transition:opacity .7s ease}#inner:not(.zoom) #greeting.up{transition:opacity .9s ease}
 /* each line is uncovered left to right along a slanted edge, as if written; the padding keeps the swashes and glow inside the mask */
@@ -135,7 +136,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
       <div id="pres" class="layer pop"></div>
       <div id="sofa" class="layer pop"></div>
       <div id="feet" class="layer"></div>
-      <div id="fam" class="layer pop"><div id="hats"></div></div>
+      <div id="fam" class="layer pop"><div id="hair"></div><div id="hats"></div></div>
       <div id="greeting"><div class="l1"><span class="w">Merry Christmas</span></div><div class="l2"><span class="w">and a Happy New Year</span></div><i id="nib"></i></div>
     </div>
     <div id="cover" role="button" aria-label="Open the card"><div id="cvArt"><canvas id="cvCv"></canvas></div><div id="tap"><span class="ring"></span>Tap anywhere to open</div></div>
@@ -169,7 +170,7 @@ function save(){try{localStorage.setItem("bxmas2",JSON.stringify({music:musicOn,
 for(const n of ["lit","sofa","tree","pres","feet","fam"]){
   const b=SCENE.boxes[n], el=$(n);
   el.style.left=(b.x*100)+"%"; el.style.top=(b.y*100)+"%"; el.style.width=(b.w*100)+"%"; el.style.height=(b.h*100)+"%";
-  el.style.backgroundImage=`url(${n}.webp${n==="lit"||n==="sofa"||n==="feet"?"?v=6":n==="fam"?"?v=4":""})`;
+  el.style.backgroundImage=`url(${n==="fam"?"fam_hat":n}.webp${n==="lit"||n==="sofa"||n==="feet"?"?v=6":n==="fam"?"?v=4":""})`;
   el.style.transformOrigin=`50% ${(((SCENE.hinge[n]||1)-b.y)/b.h*100).toFixed(2)}%`;
 }
 
@@ -280,8 +281,8 @@ resize();requestAnimationFrame(draw);
 // --- hats
 const HEADS=[[124,22,58,-5],[254,40,58,3],[365,33,54,-2],[488,54,60,4,46],[574,57,58,-3,47.5],[669,72,66,5,52.5]]; // head centre x, hat-brim y, head width (fam.webp px), tilt
 const FW=774,FH=604;
-for(const n of["hats/santa.webp","hats/elf.webp","fam_hat.webp?v=4"]){const im=new Image();im.src=n;} // preload
-let famT;function famImg(hat,ms){clearTimeout(famT);famT=setTimeout(()=>{$("fam").style.backgroundImage=`url(${hat?"fam_hat":"fam"}.webp?v=4)`},ms);} // with a hat on, the hair it would flatten is tucked away
+for(const n of["hats/santa.webp","hats/elf.webp","hair.webp"]){const im=new Image();im.src=n;} // preload
+let famT;function famImg(hat,ms){clearTimeout(famT);famT=setTimeout(()=>{$("hair").style.opacity=hat?0:1},ms);} // with a hat on, the hair it would flatten is tucked away
 const hatsEl=$("hats"); let hatMode=0; const HM=["none","santa","elf"];
 function renderHats(){const m=HM[hatMode];$("hatsBtn").textContent="Hats: "+({none:"none",santa:"Santa",elf:"elf"})[m];
   if(m==="none"){hatsEl.classList.remove("on");famImg(false,250);return;}
