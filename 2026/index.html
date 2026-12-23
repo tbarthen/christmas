@@ -183,7 +183,7 @@ let tryBase=0, badSongs=0;
 function songUrl(){return MUSIC[tryBase]+encodeURIComponent(SONGS[songIdx].file);}
 function loadSong(i){if(!SONGS[i])return;songIdx=i;tryBase=musicBase;audio.src=songUrl();audio.load();sel.value=i;setCredits();save();}
 let rewind=false; // set by Replay: the song starts over with the card
-const startAudio=()=>{if(rewind){rewind=false;audio.volume=0;try{audio.currentTime=0;}catch(e){}}const p=audio.play();if(p&&p.catch)p.catch(()=>{});};
+const startAudio=()=>{if(rewind){rewind=false;setLevel(0);try{audio.currentTime=0;}catch(e){}}const p=audio.play();if(p&&p.catch)p.catch(()=>{});};
 audio.addEventListener("loadeddata",()=>{musicBase=tryBase;badSongs=0;});
 audio.addEventListener("error",()=>{if(!SONGS[songIdx])return;const go=musicOn&&(opened||introOn);
   if(tryBase<MUSIC.length-1){tryBase++;audio.src=songUrl();audio.load();if(go)startAudio();}
@@ -201,9 +201,17 @@ fetch("songs.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
   if(musicOn&&opened)playMusic();
 }).catch(()=>{});
 const canFade=(()=>{const a=new Audio();a.volume=0.5;return a.volume===0.5;})();   // iPhones ignore volume set by a page
-function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(audio.paused)audio.volume=0;startAudio();fadeVol(0.7,ms||1500);}
-let fadeT,swapT;function fadeVol(to,ms){clearInterval(fadeT);if(!canFade){if(to===0)audio.pause();return;}
-  const from=audio.volume,st=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st)/ms);audio.volume=from+(to-from)*k;if(k>=1){clearInterval(fadeT);if(to===0)audio.pause();}},40);}
+function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
+// iPhones: the page cannot set the volume, so from the first fade on the song runs through a small mixer that can.
+// Until then (and on phones where the mixer is not available) the song simply plays as usual.
+let mixGain=null;
+function mixer(make){if(canFade||mixGain||!make||!navigator.audioSession)return mixGain;const a=ac();if(!a||a.state!=="running")return null;
+  try{navigator.audioSession.type="playback";const s=a.createMediaElementSource(audio),g=a.createGain();s.connect(g);g.connect(a.destination);mixGain=g;}catch(e){}return mixGain;}
+function setLevel(v){if(mixGain)mixGain.gain.value=Math.min(1,v/0.7);else audio.volume=v;}
+function level(){return mixGain?mixGain.gain.value*0.7:audio.volume;}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mixGain)ac();});
+let fadeT,swapT;function fadeVol(to,ms){clearInterval(fadeT);if(!canFade&&!mixer(to===0)){if(to===0)audio.pause();return;}
+  const from=level(),st=performance.now();fadeT=setInterval(()=>{const k=Math.min(1,(performance.now()-st)/ms);setLevel(from+(to-from)*k);if(k>=1){clearInterval(fadeT);if(to===0)audio.pause();}},40);}
 const FADE=1600;
 sel.addEventListener("change",()=>{const i=+sel.value;clearTimeout(swapT);
   const swap=()=>{clearInterval(fadeT);audio.pause();loadSong(i);if(musicOn&&opened&&performance.now()>quietUntil)playMusic();};
@@ -537,7 +545,7 @@ function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rot
   startIntro(wentFull?5200:3100);}
 // cover intro: the wreath lights up and the cat winks, then the card opens
 let introOn=false, coverT=-1, introTimer;
-function startIntro(ms){introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
+function startIntro(ms){if(!canFade)ac(); introOn=true;coverT=performance.now();$("tap").classList.add("gone");playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
 const winkImg=new Image();winkImg.src="wink.png?v=4";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
@@ -566,7 +574,7 @@ $("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreen
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
 $("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))return;
   clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.remove("opened");
-  if(musicOn){if(canFade)fadeVol(0,4200);else swapT=setTimeout(()=>audio.pause(),3000);}   // the song trails off about a second after the cover has shut (iPhones cannot fade: there it stops as the cover shuts)
+  if(musicOn){if(canFade||mixer(true))fadeVol(0,4200);else swapT=setTimeout(()=>audio.pause(),3000);}   // the song trails off about a second after the cover has shut (where a phone cannot fade, it stops as the cover shuts)
   cover.classList.add("closing");cover.classList.remove("open");
   setTimeout(resetCard,matchMedia("(prefers-reduced-motion:reduce)").matches?0:3020);};
 function resetCard(){cover.classList.remove("closing");clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
