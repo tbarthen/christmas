@@ -67,6 +67,7 @@ body:not(.flying) #sky{display:none} /* only there while Santa flies */
 #cover{touch-action:none}
 #cvArt{position:absolute;top:0;bottom:0;left:50%;aspect-ratio:16/9;transform:translateX(-50%);pointer-events:none}
 #cvArt canvas{position:absolute;inset:0;width:100%;height:100%}
+#soundTap{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:40;padding:.55em 1.2em;border-radius:999px;background:rgba(40,8,14,.86);border:2px solid rgba(246,217,142,.85);color:#f6d98e;font-size:17px;white-space:nowrap;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .3s}#soundTap.on{opacity:1;visibility:visible}
 #tap.gone{opacity:0;animation:none;transition:opacity .4s}
 #cover::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 3px rgba(246,217,142,.75),inset 0 0 60px rgba(246,217,142,.25);opacity:.2;animation:edge 2.2s ease-in-out infinite;pointer-events:none}
 @keyframes edge{0%,100%{opacity:.2}50%{opacity:1}}
@@ -156,6 +157,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
   </div>
   <div id="credits"></div>
 </div>
+<div id="soundTap" role="status">♪ Tap anywhere for sound</div>
 <div id="rotate" class="ask"><div class="ph"></div><div>Turn your phone sideways<br>for the best view</div><button class="btn" id="rotOk">Continue anyway</button></div>
 <audio id="audio" loop preload="none"></audio>
 <script>
@@ -164,7 +166,8 @@ const SCENE={"W": 1920, "H": 1080, "boxes": {"tree": {"x": 0.23287388333333334, 
 let SONGS=[], savedSong=null, playAll=true, quietUntil=0;
 const MUSIC=["../music/","music/"]; let musicBase=0;
 const $=id=>document.getElementById(id);
-const audio=$("audio"), cover=$("cover"), inner=$("inner");
+let audio=$("audio");
+const cover=$("cover"), inner=$("inner");
 let musicOn=true, opened=false, songIdx=0;
 try{const s=JSON.parse(localStorage.getItem("bxmas2")||"{}"); if(typeof s.music==="boolean")musicOn=s.music; if(typeof s.song==="string")savedSong=s.song; if(typeof s.playAll==="boolean")playAll=s.playAll;}catch(e){}
 function save(){try{localStorage.setItem("bxmas2",JSON.stringify({music:musicOn,playAll,song:SONGS[songIdx]?SONGS[songIdx].file:savedSong}))}catch(e){}}
@@ -186,12 +189,13 @@ function songUrl(){return MUSIC[tryBase]+encodeURIComponent(SONGS[songIdx].file)
 function loadSong(i){if(!SONGS[i])return;songIdx=i;tryBase=musicBase;audio.src=songUrl();audio.load();sel.value=i;setCredits();save();}
 let rewind=false; // set by Replay: the song starts over with the card
 const startAudio=()=>{if(rewind){rewind=false;setLevel(0);try{audio.currentTime=0;}catch(e){}}const p=audio.play();if(p&&p.catch)p.catch(()=>{});};
-audio.addEventListener("loadeddata",()=>{musicBase=tryBase;badSongs=0;});
-audio.addEventListener("error",()=>{if(!SONGS[songIdx])return;const go=musicOn&&(opened||introOn);
+function wirePlayer(el){el.addEventListener("loadeddata",()=>{if(el!==audio)return;musicBase=tryBase;badSongs=0;});
+el.addEventListener("error",()=>{if(el!==audio||!SONGS[songIdx])return;const go=musicOn&&(opened||introOn);
   if(tryBase<MUSIC.length-1){tryBase++;audio.src=songUrl();audio.load();if(go)startAudio();}
   else if(playAll&&go&&++badSongs<SONGS.length)nextSong();});   // a listed file is missing: skip it
 function nextSong(){loadSong((songIdx+1)%SONGS.length);if(musicOn&&(opened||introOn))startAudio();}
-audio.addEventListener("ended",()=>{if(playAll&&SONGS.length&&audio.src!==HUSH)nextSong();});
+el.addEventListener("ended",()=>{if(el===audio&&playAll&&SONGS.length&&audio.src!==HUSH)nextSong();});}
+wirePlayer(audio);
 fetch("songs.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
   SONGS=t.split(/\r?\n/).map(l=>l.trim()).filter(l=>l&&l[0]!=="#").map(l=>l.split("|").map(p=>p.trim()))
     .filter(p=>/^[\w.\- ]+\.(mp3|m4a)$/i.test(p[0]))
@@ -211,7 +215,7 @@ function unlock(){if(unlocked||SONGS.length||!musicOn)return;unlocked=true;if(!c
 // any later tap on the picture starts the music if it should be playing but is not
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#controls,#rotate,#coverFs"))return;
   if(musicOn&&(opened||introOn)&&SONGS.length&&audio.paused&&santaT<0&&performance.now()>quietUntil)playMusic();});
-function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(!canFade&&audio.paused)mixer(true);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
+function playMusic(ms){if(!musicOn||!SONGS.length)return;if(stale&&!canFade){hidPlaying=true;if(!document.hidden)back();return;}clearTimeout(swapT);if(!canFade&&audio.paused)mixer(true);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
 // iPhones and iPads: the page cannot set the volume, so the song runs through a small mixer that can. It is set up before the first note: switching over mid-song makes a blip.
 let mixGain=null, fadeId=0;
 function mixer(early){if(canFade||mixGain)return mixGain;const a=ac();if(!a||(!early&&a.state!=="running"))return null;
@@ -223,12 +227,21 @@ let hush=null, stale=false;
 function wakeSound(){if(canFade)return;
   if(!hush){hush=document.createElement("audio");hush.setAttribute("playsinline","");hush.setAttribute("x-webkit-airplay","deny");hush.disableRemotePlayback=true;hush.loop=true;hush.preload="auto";hush.src="data:audio/wav;base64,UklGRsQPAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YaAPAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA";}
   if(hush.paused){const p=hush.play();if(p&&p.catch)p.catch(()=>{});}
-  if(AC&&stale){stale=false;const a=AC,on=()=>a.resume().catch(()=>{});a.suspend().then(on,on);}   // back from another page or app: restart the mixer
-  else if(mixGain)ac();}
-let hidPlaying=false;
-document.addEventListener("visibilitychange",()=>{if(canFade)return;
-  if(document.hidden){stale=true;hidPlaying=!audio.paused&&!!mixGain;if(hidPlaying)audio.pause();if(hush)hush.pause();}
-  else if(hush){wakeSound();stale=true;if(hidPlaying&&musicOn&&(opened||introOn))playMusic();}});   // the next tap restarts it once more, in case the iPad wanted a tap
+  if(mixGain)ac();}
+// After another page or app has been in front, the iPad keeps the old mixer running but sends its sound nowhere, and only a new one is heard. A new one needs a tap: until then the music waits and a note asks for it.
+let hidPlaying=false, wokeAt=-1e9;
+const soundNote=on=>$("soundTap").classList.toggle("on",on);
+function away(){if(canFade||!AC)return;if(!stale)hidPlaying=!audio.paused||performance.now()<quietUntil;stale=true;clearInterval(fadeT);clearTimeout(swapT);fadeId++;audio.pause();if(hush)hush.pause();}
+function back(){if(stale&&hidPlaying&&musicOn&&(opened||introOn))soundNote(true);}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)away();else back();});
+window.addEventListener("pageshow",e=>{if(e.persisted){away();back();}});
+function newSound(){if(!stale)return;stale=false;soundNote(false);const old=audio,at=old.currentTime,src=old.src;
+  const el=new Audio();el.preload="auto";el.loop=old.loop;wirePlayer(el);audio=el;old.pause();old.removeAttribute("src");old.load();
+  if(src&&src!==HUSH){el.src=src;if(at>0)el.addEventListener("loadedmetadata",()=>{try{el.currentTime=at;}catch(e){}},{once:true});}
+  if(hush){hush.pause();hush.removeAttribute("src");hush=null;}
+  const a=AC;AC=null;mixGain=null;bellPan=bellBus=null;if(a&&a.close)a.close().catch(()=>{});
+  wakeSound();ac();mixer(true);if(hidPlaying&&musicOn&&(opened||introOn)){wokeAt=performance.now();playMusic();}hidPlaying=false;}
+for(const e of["pointerup","touchend","click"])document.addEventListener(e,()=>{if(!canFade){newSound();wakeSound();}},true);
 for(const e of["pointerup","touchend","click"])document.addEventListener(e,wakeSound,true);
 let fadeT,swapT;function fadeVol(to,ms){clearInterval(fadeT);const id=++fadeId;
   if(!canFade&&!mixGain){if(to!==0)return;
@@ -246,7 +259,7 @@ sel.addEventListener("change",()=>{const i=+sel.value;clearTimeout(swapT);
 // --- switches
 function paintBtns(){for(const[id,on]of[["musicBtn",musicOn],["allBtn",playAll]]){$(id).classList.toggle("on",on);$(id).setAttribute("aria-pressed",on)}sel.disabled=!musicOn;sel.style.opacity=musicOn?1:.5;audio.loop=!playAll;}
 paintBtns();
-$("musicBtn").onclick=()=>{musicOn=!musicOn;save();paintBtns();if(musicOn&&opened)playMusic();else fadeVol(0,FADE);};
+$("musicBtn").onclick=()=>{if(performance.now()-wokeAt<700)return;musicOn=!musicOn;save();paintBtns();if(musicOn&&opened)playMusic();else fadeVol(0,FADE);};
 $("allBtn").onclick=()=>{playAll=!playAll;save();paintBtns();};
 
 // --- twinkle engine
