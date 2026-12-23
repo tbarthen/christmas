@@ -202,7 +202,9 @@ fetch("songs.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
   sel.style.display="";loadSong(i>=0?i:0);sel.value=songIdx;
   if(musicOn&&opened)playMusic();
 }).catch(()=>{});
-const canFade=(()=>{const a=new Audio();a.volume=0.5;return a.volume===0.5;})();   // iPhones ignore volume set by a page
+// iPhones and iPads do not let a page set the volume. They can seem to accept it and then quietly put it back, so go by the device, and look again a moment later.
+const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1);
+const volProbe=new Audio();volProbe.volume=0.5;let canFade=!appleTouch&&volProbe.volume===0.5;setTimeout(()=>{if(volProbe.volume!==0.5)canFade=false;},400);
 function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
 // iPhones and iPads: the page cannot set the volume, so from the first fade on the song runs through a small mixer that can.
 let mixGain=null, fadeId=0;
