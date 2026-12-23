@@ -205,14 +205,15 @@ fetch("songs.txt",{cache:"no-cache"}).then(r=>r.ok?r.text():"").then(t=>{
 // iPhones and iPads do not let a page set the volume. They can seem to accept it and then quietly put it back, so go by the device, and look again a moment later.
 const appleTouch=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||navigator.userAgent)&&navigator.maxTouchPoints>1);
 const volProbe=new Audio();volProbe.volume=0.5;let canFade=!appleTouch&&volProbe.volume===0.5;setTimeout(()=>{if(volProbe.volume!==0.5)canFade=false;},400);
-function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
-// iPhones and iPads: the page cannot set the volume, so from the first fade on the song runs through a small mixer that can.
+function playMusic(ms){if(!musicOn||!SONGS.length)return;clearTimeout(swapT);if(!canFade&&audio.paused)mixer(true);if(mixGain)ac();if(audio.paused)setLevel(0);startAudio();fadeVol(0.7,ms||1500);}
+// iPhones and iPads: the page cannot set the volume, so the song runs through a small mixer that can. It is set up before the first note: switching over mid-song makes a blip.
 let mixGain=null, fadeId=0;
-function mixer(){if(canFade||mixGain)return mixGain;const a=ac();if(!a||a.state!=="running")return null;
-  try{if(navigator.audioSession)navigator.audioSession.type="playback";const s=a.createMediaElementSource(audio),g=a.createGain();s.connect(g);g.connect(a.destination);mixGain=g;}catch(e){}return mixGain;}
+function mixer(early){if(canFade||mixGain)return mixGain;const a=ac();if(!a||(!early&&a.state!=="running"))return null;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback";const s=a.createMediaElementSource(audio),g=a.createGain();if(early)g.gain.value=0;s.connect(g);g.connect(a.destination);mixGain=g;}catch(e){}return mixGain;}
 function setLevel(v){if(mixGain){const g=mixGain.gain;g.cancelScheduledValues(0);g.setValueAtTime(Math.min(1,v/0.7),AC.currentTime);}else audio.volume=v;}
 function level(){return mixGain?mixGain.gain.value*0.7:audio.volume;}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&mixGain)ac();});
+for(const e of["pointerup","touchend","click"])document.addEventListener(e,()=>{if(mixGain)ac();},true); // if the iPad put the mixer to sleep, any tap wakes it
 let fadeT,swapT;function fadeVol(to,ms){clearInterval(fadeT);const id=++fadeId;
   if(!canFade&&!mixGain){if(to!==0)return;
     if(!mixer()){const a=AC,end=performance.now()+ms;let done=false; // the mixer is asleep: wake it, then fade
@@ -322,7 +323,7 @@ $("hatsBtn").onclick=()=>{hatMode=(hatMode+1)%3;renderHats();};
 
 // --- Santa sound: duck the music, sleigh bells that travel with the sleigh, "Ho ho ho!"
 let AC=null, bellBus=null, bellPan=null, bellTimer=null;
-function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state==="suspended")AC.resume();return AC;}
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();}if(AC.state!=="running"&&AC.state!=="closed"){const p=AC.resume();if(p&&p.catch)p.catch(()=>{});}return AC;}
 let bellBuf=null, bellLoading=false;
 function loadBells(){const a=ac();if(!a||bellBuf||bellLoading)return;bellLoading=true;
   fetch("sfx/sleigh.mp3").then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>a.decodeAudioData(b,ok,no))).then(b=>{bellBuf=b}).catch(()=>{bellLoading=false});}
