@@ -126,6 +126,9 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
   @container (min-width:800px){#controls>#zoomBtn::after{left:-34px}}
 }
 @container (max-width:575px){#controls{gap:3px}#controls .btn{font-size:12px;padding-left:.55em;padding-right:.55em}#controls>#songSel{min-width:76px;padding-right:1.5em}#controls .sw{margin-left:.35em}}
+/* full screen from the cover, opposite the "Tap anywhere" note */
+#coverFs{position:absolute;left:2%;bottom:calc(var(--cb) + 3%);z-index:21;display:none;font-size:max(13px,min(1.5vw,20px));min-height:44px;padding:.4em 1.1em;background:rgba(40,8,14,.72);border:2px solid rgba(246,217,142,.8);color:#f6d98e;transition:opacity .4s}
+.canfs #coverFs{display:flex}.canfs #coverFs.gone,.opened #coverFs{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
 #fsBtn{display:none}@media (hover:hover) and (pointer:fine){.canfs #fsBtn{display:flex}} /* phones go full screen by themselves, so the button is for computers */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media (orientation:portrait) and (max-width:900px){#rotate.ask{display:flex}}
@@ -147,6 +150,7 @@ select.btn option{background:#2a0e14;color:#f6e7c6}
       <div id="greeting"><div class="l1"><span class="w">Merry Christmas</span></div><div class="l2"><span class="w">and a Happy New Year</span></div><i id="nib"></i></div>
     </div>
     <div id="cover" role="button" aria-label="Open the card"><div id="cvArt"><canvas id="cvCv"></canvas></div><div id="tap"><span class="ring"></span>Tap anywhere to open</div></div>
+    <button class="btn" id="coverFs"><span>&#x26F6;</span> <span id="coverFsT">Full screen</span></button>
   </div>
   <div id="controls">
     <button class="btn" id="replayBtn">&#8635; Replay</button>
@@ -604,13 +608,13 @@ function popAll(){timers.forEach(clearTimeout);timers=[];
 }
 function openCard(){if(opened)return;opened=true;introOn=false;document.body.classList.add("opened");cover.classList.add("open");if(audio.paused)playMusic();loadBells();
   $("controls").classList.add("show");$("credits").classList.add("show");setTimeout(()=>{if(opened)coverT=-1},3200);setTimeout(popAll,1300);setTimeout(resize,1400);}
-function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rotate")||e.target.closest("#controls")))return;
+function anyTap(e){if(opened)return;if(e.target.closest&&(e.target.closest("#rotate")||e.target.closest("#controls")||e.target.closest("#coverFs")))return;
   if(e.type==="pointerup"&&e.pointerType==="mouse")return; if(introOn)return;
   const wentFull=(e.pointerType==="touch"||e.type==="touchend")&&goFull();
   startIntro(wentFull?5200:3100);}
 // cover intro: the wreath lights up and the cat winks, then the card opens
 let introOn=false, coverT=-1, introTimer;
-function startIntro(ms){if(!canFade)ac(); unlock(); introOn=true;coverT=performance.now();$("tap").classList.add("gone");setTimeout(()=>{if(introOn)document.body.classList.add("near");},900);playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
+function startIntro(ms){if(!canFade)ac(); unlock(); introOn=true;coverT=performance.now();$("tap").classList.add("gone");$("coverFs").classList.add("gone");setTimeout(()=>{if(introOn)document.body.classList.add("near");},900);playMusic();clearTimeout(introTimer);introTimer=setTimeout(openCard,ms);}
 const WREATH=(()=>{const a=[];for(let i=0;i<72;i++){const an=rnd(i,21)*6.283, rr=238+rnd(i,22)*150;a.push({x:955+Math.cos(an)*rr,y:500+Math.sin(an)*rr,ph:rnd(i,23)*6.283,sp:2+rnd(i,24)*3,s:.6+.4*rnd(i,25),g:rnd(i,26)<.55});}return a;})();
 const winkImg=new Image();winkImg.src="wink.png?v=4";
 function drawCover(now){const c=$("cvCv");if(coverT<0){if(c.width>1){c.width=c.height=1;}return;}
@@ -635,7 +639,9 @@ if(FSOK)document.body.classList.add("canfs");
 function goFull(){try{if(!FSOK||document.fullscreenElement||document.webkitFullscreenElement)return false;const d=document.documentElement;
   const p=(d.requestFullscreen||d.webkitRequestFullscreen).call(d,{navigationUI:"hide"});
   if(p&&p.then)p.then(()=>{try{screen.orientation.lock("landscape").catch(()=>{})}catch(e){}}).catch(()=>{});return true;}catch(e){return false;}}
-$("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
+const fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement;
+for(const e of["fullscreenchange","webkitfullscreenchange"])document.addEventListener(e,()=>{$("coverFsT").textContent=fsNow()?"Exit full screen":"Full screen";});
+$("coverFs").onclick=$("fsBtn").onclick=()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document);}else goFull();};
 cover.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")openCard();});cover.tabIndex=0;
 $("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))return;
   clearTimeout(zoomT);clearTimeout(swapT);timers.forEach(clearTimeout);autoOn=false;$("controls").classList.remove("show");$("credits").classList.remove("show");document.body.classList.add("near");document.body.classList.remove("opened");
@@ -645,7 +651,7 @@ $("replayBtn").onclick=()=>{if(!opened||cover.classList.contains("closing"))retu
 function resetCard(){cover.classList.remove("closing");clearTimeout(zoomT);autoOn=false;greeted=false;$("zoomBtn").disabled=true;if(zoomed)setZoom(false);timers.forEach(clearTimeout);writeId++;$("nib").style.opacity=0;
   for(const n of["sofa","lit","tree","pres","fam","feet","greeting"])$(n).classList.remove("up");inner.classList.remove("lit");
   $("controls").classList.remove("show");$("credits").classList.remove("show");
-  opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");document.body.classList.remove("opened","near");santaT=-1;document.body.classList.remove("flying");$("santaBtn").disabled=false;cover.classList.remove("open");
+  opened=false;introOn=false;coverT=-1;clearTimeout(introTimer);$("tap").classList.remove("gone");$("coverFs").classList.remove("gone");document.body.classList.remove("opened","near");santaT=-1;document.body.classList.remove("flying");$("santaBtn").disabled=false;cover.classList.remove("open");
   rewind=true;
 }
 let idleT;function wake(){for(const id of["controls","credits"])$(id).classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>{for(const id of["controls","credits"])$(id).classList.add("idle")},6000);}
